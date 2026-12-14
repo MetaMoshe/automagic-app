@@ -7,7 +7,8 @@
   /admin/clients/<id>/activity    one client's use of their portal: logins, time per section, clicks, downloads
 
 Data comes from the `visits` table. src/beacon.js records one row per page view and then updates it
-with active reading time (seconds), scroll depth (%) and the sections read. Rows recorded before
+with active reading time (seconds), scroll depth (%), the sections read and the named actions
+(Book a Call opened and sent, video plays and progress, tracked links) taken on that page view. Rows recorded before
 engagement tracking existed have no session id and no time or scroll; they count as views only.
 """
 import json
@@ -24,7 +25,7 @@ import server as S
 from admin import bp, guard
 
 PERIODS = (7, 30, 90)
-COLS = "at, path, ref, vid, device, country, city, sid, active, scroll, sections, email, utm"
+COLS = "at, path, ref, vid, device, country, city, sid, active, scroll, sections, email, utm, actions"
 
 
 class V:
@@ -38,6 +39,10 @@ class V:
             self.sections = json.loads(self.sections) if self.sections else []
         except ValueError:
             self.sections = []
+        try:
+            self.actions = json.loads(self.actions) if self.actions else []
+        except ValueError:
+            self.actions = []
 
     @property
     def tracked(self):
@@ -158,6 +163,10 @@ def analytics():
     for v in views:  # views from before sessions were tracked still count for referrers
         if not v.sid:
             refs[v.ref or "Direct or unknown"] += 1
+    acts = defaultdict(int)
+    for v in views:
+        for a in v.actions:
+            acts[a] += 1
     pages = []
     for path, vs in per.items():
         e = engagement(vs)
@@ -174,7 +183,7 @@ def analytics():
         bounce=pct(sum(1 for s in sess.values() if len(s) == 1), n_sess),
         returning=pct(len({v.vid for v in views if v.vid} & {x[0] for x in S.q(
             "SELECT DISTINCT vid FROM visits WHERE at < ?", (since_d,))}), len({v.vid for v in views})),
-        entries=top(entries), exits=top(exits), refs=top(refs), utms=top(utms), devices=top(devices, 3),
+        acts=top(acts, 20), entries=top(entries), exits=top(exits), refs=top(refs), utms=top(utms), devices=top(devices, 3),
         countries=top({k: len(v) for k, v in countries.items()}), cities=top({k: len(v) for k, v in cities.items()}),
         tracking_since=tracking_since(),
         access=S.q("SELECT COUNT(DISTINCT email) FROM access WHERE at >= ?", (since_d,), one=True)[0],
@@ -207,6 +216,11 @@ def analytics_page():
             pos[s].append(i)
     sections = sorted(count, key=lambda s: mean(pos[s]))
     sections = [(s, count[s], pct(count[s], len(t))) for s in sections]
+    ac = defaultdict(int)
+    for v in t:
+        for a in v.actions:
+            ac[a] += 1
+    actions = [(a, n, pct(n, len(t))) for a, n in top(ac, 30)]
     came, went = defaultdict(int), defaultdict(int)
     for vs in sessions(views).values():
         for i, v in enumerate(vs):
@@ -226,7 +240,7 @@ def analytics_page():
         devices[v.device] += 1
     return render_template_string(
         PAGE, path=path, days=days, periods=PERIODS, series=series, peak=peak, dur=dur, e=e,
-        views=len(mine), visitors=len({v.vid for v in mine}), reach=reach, sections=sections,
+        views=len(mine), visitors=len({v.vid for v in mine}), reach=reach, sections=sections, actions=actions,
         came=top(came), went=top(went), people=people[:50], devices=top(devices, 3), tracking_since=tracking_since())
 
 
@@ -360,6 +374,8 @@ ANALYTICS = BARS + U.head("chart", "Analytics") + CSS + """
 {% for p in pages %}<tr class="rowlink" onclick="location.href=this.querySelector('a').href"><td><a href="/admin/analytics/page?path={{ p.path|urlencode }}&days={{ days }}">{{ p.path }}</a></td><td class="n">{{ p.views }}</td><td class="n">{{ p.visitors }}</td><td class="n">{{ dur(p.median) }}</td>
 <td class="n">{% if p.scroll is not none %}{{ p.scroll|round|int }}%<span class="meter"><b style="width:{{ p.scroll|round }}%"></b></span>{% else %}–{% endif %}</td><td class="n">{{ (p.end ~ '%') if p.end is not none else '–' }}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<div class="card empty">No visits yet.</div>{% endif %}</section>
+<section><h2 style="font-size:19px">Clicks and video</h2><p class="sub" style="margin:-6px 0 12px">Page views where each happened, counted once per view. Open a page for its own share.</p>
+<div class="card">{{ bars(acts, 'Nothing recorded yet. Book a Call, video plays and tracked links show here from the next visits.') }}</div></section>
 <section><h2 style="font-size:19px">Client portal</h2><p class="sub" style="margin:-6px 0 12px">How your clients use their portal in this period. Click a client for their sessions, time per section and clicks.</p>
 {% if portal %}<div class="tw"><table><thead><tr><th>Client</th><th class="n">Logins</th><th>Last login (UTC)</th><th class="n">Time in portal</th><th>Most used</th><th class="n">Clicks</th><th class="n">Files opened</th></tr></thead><tbody>
 {% for p in portal %}<tr class="rowlink" onclick="location.href=this.querySelector('a').href"><td><a href="/admin/clients/{{ p.id }}/activity?days={{ days }}">{{ p.company }}</a></td><td class="n">{{ p.logins }}</td><td class="nw">{{ p.last[:16]|replace('T',' ') if p.last else 'Never' }}</td><td class="n">{{ dur(p.time) if p.time else '–' }}</td><td>{{ p.top or '–' }}</td><td class="n">{{ p.n_clicks }}</td><td class="n">{{ p.downloads }}</td></tr>{% endfor %}
@@ -396,6 +412,9 @@ PAGE = BARS + U.head("chart", "Page analytics") + CSS + """
 {% if e.tracked %}<div class="reach" role="img" aria-label="Share of views reaching each scroll depth">{% for k, p in reach %}<div><b>{{ p }}%</b><i style="height:{{ [p, 1]|max }}%"></i><span>{{ k }}</span></div>{% endfor %}</div>
 {% else %}<p class="empty">No scroll data yet.</p>{% endif %}</div>
 </div></section>
+<section><div class="card"><p class="mono">Clicks and video · share of views</p>
+{% if actions %}<ul class="bars">{% for a, n, p in actions %}<li><span>{{ a }}</span><span>{{ n }} · {{ p }}%</span><i><b style="width:{{ p }}%"></b></i></li>{% endfor %}</ul>
+{% else %}<p class="empty">Nothing recorded yet.</p>{% endif %}</div></section>
 <section><div class="grid3">
 <div class="card"><p class="mono">Came from</p>{{ bars(came, 'No sessions yet.', True) }}</div>
 <div class="card"><p class="mono">Went next</p>{{ bars(went, 'No sessions yet.', True) }}</div>
@@ -419,7 +438,7 @@ JOURNEY = U.head("visitors", "Visitor journey") + CSS + """
 <section><div class="split">
 <div><h2 style="font-size:19px">Sessions, newest first</h2>
 {% for s in sess %}<div class="sess"><header><b>{{ s.start[:10] }} · {{ s.start[11:16] }}</b><span>{{ s.views|length }} {{ 'page' if s.views|length == 1 else 'pages' }}{% if s.tracked %} · {{ dur(s.time) }}{% endif %} · {{ s.device }}{% if s.place %} · {{ s.place }}{% endif %}{% if s.ref %} · from {{ s.ref }}{% endif %}{% if s.utm %} · {{ s.utm }}{% endif %}</span></header>
-<ol class="steps">{% for v in s.views %}<li><time>{{ v.at[11:16] }}</time><span class="pth"><a href="/admin/analytics/page?path={{ v.path|urlencode }}">{{ v.path }}</a>{% if v.sections %}<small>Read: {{ v.sections|join(' · ') }}</small>{% endif %}{% if not v.email %}<small>Before signing in</small>{% endif %}</span>
+<ol class="steps">{% for v in s.views %}<li><time>{{ v.at[11:16] }}</time><span class="pth"><a href="/admin/analytics/page?path={{ v.path|urlencode }}">{{ v.path }}</a>{% if v.sections %}<small>Read: {{ v.sections|join(' · ') }}</small>{% endif %}{% if v.actions %}<small>Did: {{ v.actions|join(' · ') }}</small>{% endif %}{% if not v.email %}<small>Before signing in</small>{% endif %}</span>
 <span class="st">{% if v.tracked %}{{ dur(v.active) }} · {{ v.scroll or 0 }}% scrolled{% else %}view only{% endif %}</span></li>{% endfor %}
 {% for l in s.leads %}<li class="lead"><time>{{ l[1][11:16] }}</time><span class="pth"><a href="/admin/leads/{{ l[0] }}">Booked a call</a>{% if l[2] %}<small>from {{ l[2] }}{% if l[3] %} · {{ l[3] }}{% endif %}</small>{% endif %}</span><span class="st"></span></li>{% endfor %}</ol></div>
 {% else %}<div class="card empty">No visits recorded for this email.</div>{% endfor %}</div>
