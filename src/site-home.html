@@ -382,6 +382,10 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .vb .why blockquote p+p{margin-top:16px;color:var(--on-dk-mut)}
 .vb .why .who{margin-top:30px;font-size:14.5px;color:var(--on-dk-mut)}
 .vb .why .who b{display:block;color:#fff;font-weight:600}
+.vb .why .who.client{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.vb .why .who.client img{height:30px;width:auto;filter:brightness(0) invert(1);opacity:.92}
+.vb .why .who.client span{padding-left:22px;border-left:1px solid rgba(255,255,255,.22)}
+@media (max-width:560px){.vb .why .who.client img{height:22px}.vb .why .who.client span{padding-left:0;border-left:0}}
 .vb .why .headshot{display:flex;align-items:flex-end;padding:16px}
 .vb .hs-note{position:relative;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);background:rgba(5,23,21,.7);padding:5px 9px;border-radius:3px}
 .vb .why.nophoto .wrap{grid-template-columns:minmax(0,1fr);max-width:1000px}
@@ -581,11 +585,10 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 
   <section class="why nophoto" id="why">
     <div class="wrap">
-      <!-- headshot slot: add <div class="why-photo"><div class="ph has-img"><img src="/assets/home/founder.jpg" alt="Moshe David"></div></div> and remove .why.nophoto -->
       <div>
         <span class="kicker">Why Automagic</span>
-        <blockquote><p>AI only pays off when it fits how your people already work.</p><p>So we start by listening, then we build, and we stay to make sure it gets used.</p></blockquote>
-        <div class="who"><b>Moshe David</b>Founder, Automagic</div>
+        <blockquote><p>Automagic built our entire platform with us, from the AI agents to FranchiseHub.</p><p>They work like part of our own team: they listen, move fast, and stay until it works in the real world.</p></blockquote>
+        <div class="who client"><img src="/assets/home/revscale-logo.png" alt="Revscale AI" width="972" height="123"><span><b>Unnat Bak</b>CEO, Revscale</span></div>
       </div>
     </div>
   </section>
