@@ -384,6 +384,7 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .vb .why .who b{display:block;color:#fff;font-weight:600}
 .vb .why .headshot{display:flex;align-items:flex-end;padding:16px}
 .vb .hs-note{position:relative;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);background:rgba(5,23,21,.7);padding:5px 9px;border-radius:3px}
+.vb .why.nophoto .wrap{grid-template-columns:minmax(0,1fr);max-width:1000px}
 /* Engagement model (from option A) */
 .vb .em-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end;margin-bottom:44px}
 .vb .em-head h2{margin-top:14px}
@@ -397,9 +398,78 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 @media (max-width:980px){.vb .why .wrap,.vb .em-head{grid-template-columns:minmax(0,1fr);gap:32px}.vb .em{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vband{min-height:0}.vb .vband .wrap{padding-block:88px}}
 @media (max-width:560px){.vb .em{grid-template-columns:minmax(0,1fr)}.vb .why .ph{max-width:220px}}
 @media (prefers-reduced-motion:reduce){.vb .vbg{display:none}.vb .vband{background:var(--g-950) url(/assets/home/promo-poster.jpg) center/cover}}
+/* How it fits together: story graphic */
+.vb .story .si{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vb .story .stage{background:radial-gradient(70% 80% at 95% 100%,rgba(28,106,89,.7),transparent 60%),var(--g-950);border-radius:10px;color:var(--on-dk);padding:22px;overflow:hidden;position:relative;margin:0}
+.vb .story .stage-top{display:flex;justify-content:space-between;font:500 10.5px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-dk-mut);margin-bottom:12px}
+.vb .story .live{display:inline-flex;gap:6px;align-items:center;color:var(--mint)}
+.vb .story .live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);animation:ping 2s infinite}
+.vb .story{--crm:#FF8A70;--mail:#7CC4F5;--docs:#F6C15B;--data:#B9E66E;--line:rgba(255,255,255,.1);--on:#EAF2EF;--on-mut:#A3B8B2;--txt:var(--f-txt);--disp:var(--f-disp);--mono:var(--f-mono)}
+.vb .layer .wrap{display:block}
+.vb .layer-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:end;margin-bottom:40px}
+.vb .layer-head .layer-pts{margin-top:0}
+@media (max-width:980px){.vb .layer-head{grid-template-columns:minmax(0,1fr);gap:28px}}
+.vb .story .draft b{font:600 14px/1.2 var(--f-disp);text-transform:none;letter-spacing:-.01em;color:var(--ink)}
+.vb .story .draft span{font:400 12.5px/1.4 var(--f-txt);text-transform:none;letter-spacing:0;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.vb .story *{transition:none!important;animation:none!important}}
+.vb .story .lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.vb .story .lane{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:250px;transition:border-color .4s,background .4s}
+.vb .story .lane.on{border-color:var(--c,var(--mint));background:rgba(255,255,255,.07)}
+.vb .story .lane h4{margin:0;font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-mut);display:flex;justify-content:space-between}
+.vb .story .lane h4 b{color:var(--c,var(--mint));font-weight:500}
+.vb .story .src{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vb .story .tile{display:flex;align-items:center;gap:8px;padding:9px;border-radius:6px;background:rgba(255,255,255,.05);font-size:13px;color:var(--on-mut);transition:all .4s}
+.vb .story .tile .si{color:var(--tc)}
+.vb .story .tile.hot{background:color-mix(in srgb,var(--tc) 22%,transparent);color:#fff;box-shadow:0 0 0 1px var(--tc)}
+.vb .story .evt{font-size:13.5px;line-height:1.4;padding:10px;border-radius:6px;background:rgba(255,255,255,.06);border-left:3px solid var(--c);opacity:0;transform:translateY(8px);transition:all .45s}
+.vb .story .evt.show{opacity:1;transform:none}
+.vb .story .evt small{display:block;font:500 10px var(--mono);letter-spacing:.08em;color:var(--on-mut);margin-bottom:3px;text-transform:uppercase}
+.vb .story .rules{display:flex;flex-direction:column;gap:7px}
+.vb .story .rule{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--on-mut);padding:7px 9px;border-radius:6px;background:rgba(255,255,255,.04);transition:all .35s}
+.vb .story .rule .si{width:18px;height:18px}
+.vb .story .rule .ok{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:11px;color:transparent;transition:all .35s}
+.vb .story .rule.done{color:#fff}
+.vb .story .rule.done .ok{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+.vb .story .agent{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14.5px}
+.vb .story .agent .badge{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:var(--mint);color:var(--mint-ink)}
+.vb .story .draft{background:#F7FAF9;color:var(--ink);border-radius:6px;padding:12px;font-size:12.5px;opacity:0;transform:scale(.96);transition:all .45s}
+.vb .story .draft.show{opacity:1;transform:none}
+.vb .story .draft b{display:block;font:600 14px var(--disp);margin-bottom:8px}
+.vb .story .bar{height:6px;border-radius:3px;background:#D8E2DF;margin-top:6px;position:relative;overflow:hidden}
+.vb .story .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--g-500);border-radius:3px;transition:width .9s ease}
+.vb .story .draft.show .bar i{width:var(--w)}
+.vb .story .person{display:flex;align-items:center;gap:10px}
+.vb .story .av{width:38px;height:38px;border-radius:50%;background:var(--g-700);display:grid;place-items:center;color:var(--mint)}
+.vb .story .person b{display:block;font-size:14px}
+.vb .story .person span{font-size:12.5px;color:var(--on-mut)}
+.vb .story .approve{margin-top:auto;font:600 14px var(--txt);border:1px solid var(--mint);color:var(--mint);background:transparent;border-radius:999px;padding:10px;text-align:center;transition:all .35s}
+.vb .story .approve.yes{background:var(--mint);color:var(--mint-ink)}
+.vb .story .dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.vb .story .dots span{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.vb .story .dots span.on{background:var(--mint)}
+@media(max-width:860px){.vb .story .lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.vb .story .lanes{grid-template-columns:minmax(0,1fr)}.vb .story .lane{min-height:0}}
+
 </style>
 </head>
 <body>
+<svg id="story-icons" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-crm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.5h8l4.5 4.5v14.5H6z"/><path d="M14 2.5V7h4.5M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><path d="M3 20.5h18"/><path d="M6.5 17V12M12 17V6.5M17.5 17v-4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 19.5 6v5.5c0 4.6-3.2 8.3-7.5 9.7-4.3-1.4-7.5-5.1-7.5-9.7V6z"/><path d="m8.7 12 2.3 2.3 4.4-4.6"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16 7l2.5 2.5M18.5 4.5 21 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.7 2.7L16.2 9.4"/></symbol>
+  <symbol id="i-audit" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.5M4 12h.5M4 18h.5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 11.5v1"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4M8 9h8M8 13h5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M13.5 7.5l3 3"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></symbol>
+</svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="am-logo" viewBox="0 0 1022.96 211.26"><g id="Layer_1-2" data-name="Layer 1"> <g> <rect fill="currentColor" x="358.58" y="47.96" width="27.1" height="27.1"/> <rect fill="currentColor" x="406.24" y="92.65" width="27.1" height="27.1"/> <polygon fill="currentColor" points="423.87 72.08 422.85 73.28 406.24 92.65 395.96 83.86 385.68 75.06 402.23 55.65 403.26 54.45 413.54 63.29 423.87 72.08"/> <path fill="currentColor" d="M118.44,162.8l-10.08-28.53H43.25l-9.51,28.53H0L55.48,4.3h38.72l55.92,158.5h-31.68ZM53.43,105.06h44.61l-22.88-64.76-21.74,64.76Z"/> <path fill="currentColor" d="M221.89,49.59h29.21v113.22h-29.21v-12.68c-7.09,10.57-18.35,15.85-33.74,15.85-12.37,0-22.61-4.15-30.68-12.46-8.07-8.29-12.12-19.77-12.12-34.41V49.59h29.22v65.9c0,7.55,2.04,13.32,6.11,17.32,4.08,4,9.51,6,16.31,6,7.55,0,13.58-2.34,18.11-7.02,4.53-4.68,6.79-11.69,6.79-21.05v-61.14Z"/> <path fill="currentColor" d="M313.13,77.66v-28.06h-25.58v-31.7l-29.22,8.82v98.05c0,15.55,4.12,26.35,12.34,32.38,8.23,6.03,22.39,7.92,42.46,5.66v-26.48c-5.59.31-10.28.32-14.04.1-3.79-.22-6.65-1.24-8.62-3.06-1.95-1.8-2.92-4.67-2.92-8.6v-47.1h25.58Z"/> <path fill="currentColor" d="M566.83,46.42c12.97,0,23.36,4.23,31.13,12.68,7.77,8.46,11.66,19.78,11.66,33.97v69.74h-29.21v-67.7c0-6.8-1.66-12.08-4.98-15.86-3.32-3.77-8-5.66-14.03-5.66-6.64,0-11.81,2.19-15.51,6.57-3.69,4.38-5.55,10.71-5.55,19.02v63.63h-29.21v-67.7c0-6.8-1.67-12.08-4.98-15.86-3.32-3.77-8-5.66-14.04-5.66-6.49,0-11.66,2.19-15.51,6.57-3.85,4.38-5.78,10.71-5.78,19.02v63.63h-29.21V49.59h29.21v12c6.8-10.12,17.29-15.17,31.47-15.17s24.16,5.44,30.8,16.3c7.55-10.86,18.79-16.3,33.74-16.3"/> <path fill="currentColor" d="M708.12,49.59h29.21v113.22h-29.21v-13.36c-8.76,11.02-21.06,16.53-36.91,16.53s-28.04-5.78-38.83-17.32c-10.79-11.54-16.19-25.7-16.19-42.45s5.4-30.91,16.19-42.46c10.79-11.54,23.73-17.32,38.83-17.32,15.85,0,28.15,5.51,36.91,16.53v-13.36ZM654.23,129.18c5.89,5.97,13.36,8.95,22.42,8.95s16.57-2.98,22.53-8.95c5.96-5.96,8.95-13.62,8.95-22.98s-2.99-17.02-8.95-22.98c-5.96-5.97-13.47-8.95-22.53-8.95s-16.53,2.98-22.42,8.95c-5.89,5.96-8.84,13.62-8.84,22.98s2.95,17.02,8.84,22.98"/> <path fill="currentColor" d="M838.09,49.59h28.53v107.78c0,17.51-5.78,30.88-17.32,40.08-11.55,9.2-25.48,13.81-41.78,13.81-12.22,0-22.99-2.34-32.27-7.02-9.29-4.68-16.42-11.54-21.4-20.6l24.92-14.27c5.73,10.56,15.62,15.85,29.66,15.85,9.2,0,16.46-2.41,21.74-7.24,5.29-4.84,7.93-11.7,7.93-20.61v-12.23c-8.6,11.47-20.68,17.21-36.24,17.21s-29.4-5.62-40.19-16.87c-10.79-11.24-16.19-24.94-16.19-41.1s5.44-29.66,16.3-40.98c10.87-11.32,24.23-16.98,40.08-16.98s27.63,5.74,36.24,17.21v-14.04ZM783.63,126.69c5.96,5.82,13.55,8.72,22.76,8.72s16.79-2.9,22.76-8.72c5.96-5.81,8.94-13.25,8.94-22.31s-2.98-16.26-8.94-22.08c-5.97-5.81-13.56-8.72-22.76-8.72s-16.8,2.91-22.76,8.72c-5.96,5.82-8.95,13.18-8.95,22.08s2.99,16.5,8.95,22.31"/> <path fill="currentColor" d="M890.62,36c-4.84,0-9.02-1.77-12.57-5.32s-5.33-7.74-5.33-12.57,1.78-9.06,5.33-12.68c3.55-3.63,7.73-5.44,12.57-5.44s9.24,1.81,12.79,5.44c3.55,3.62,5.32,7.85,5.32,12.68s-1.78,9.02-5.32,12.57-7.8,5.32-12.79,5.32M876.12,49.59h29.21v113.22h-29.21V49.59Z"/> <path fill="currentColor" d="M971.79,165.98c-17.06,0-31.29-5.73-42.69-17.21-11.4-11.47-17.09-25.66-17.09-42.57s5.69-31.1,17.09-42.57c11.4-11.47,25.62-17.21,42.69-17.21,11.02,0,21.06,2.64,30.12,7.92,9.06,5.29,15.92,12.38,20.6,21.29l-25.13,14.72c-2.27-4.68-5.69-8.38-10.3-11.1-4.61-2.71-9.78-4.07-15.52-4.07-8.75,0-15.99,2.91-21.73,8.72-5.74,5.82-8.6,13.25-8.6,22.31s2.87,16.27,8.6,22.08c5.74,5.82,12.98,8.72,21.73,8.72,5.89,0,11.14-1.32,15.75-3.96,4.6-2.63,8.04-6.3,10.3-10.98l25.36,14.49c-4.98,8.91-12,16.04-21.05,21.4-9.06,5.35-19.1,8.04-30.12,8.04"/> <path fill="currentColor" fill-opacity=".55" d="M425.02,137.34l-4.66,6.01-.16.22c-4.24,5.27-9.35,9.8-15.1,13.37-5.43,3.41-11.53,6.04-17.99,7.45-4.4,1.03-8.84,1.57-13.56,1.57s-9.22-.55-13.53-1.57c-6.52-1.41-12.56-4.05-18.02-7.45-7.77-4.82-14.36-11.41-19.18-19.18-3.37-5.46-6.01-11.53-7.45-17.99-1.09-4.34-1.57-8.93-1.57-13.56s.48-9.22,1.57-13.56c1.45-6.52,4.08-12.53,7.45-17.99,2.44-3.89,5.27-7.52,8.51-10.73,1.41-1.38,2.89-2.73,4.43-4.02l3.53-2.96,19.28,18.09c-2.76,2.7-7.36,7.2-7.42,7.26-5.56,5.27-9.32,12.53-10.15,20.63-.13,1.06-.13,2.15-.13,3.28,0,3.95.71,7.71,1.96,11.21h.06c1.25,3.53,3.05,6.71,5.46,9.54.29.45.67.8,1,1.25.35.39.74.74,1.06,1.12.74.71,1.57,1.45,2.31,2.09,5.72,4.69,12.92,7.45,20.82,7.45s15.13-2.76,20.79-7.45c.8-.64,1.61-1.38,2.31-2.09l.39-.39,9.19-9.22,18.8,17.61Z"/> </g> </g></symbol>
@@ -452,73 +522,31 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 
   <section class="sec layer" id="layer">
     <div class="wrap">
+      <div class="layer-head">
       <div>
         <span class="kicker">How it fits together</span>
         <h2>One operating layer, <em>built around your people</em></h2>
         <p>We build on top of the systems you already run. A governed layer holds your rules, memory and approvals, and specialist agents do the work inside the tools your team already uses.</p>
+      </div>
+      <div>
         <ul class="layer-pts">
           <li><span class="ic">◧</span><div><b>Your systems</b>CRM, email, documents and data stay the system of record.</div></li>
           <li><span class="ic">◆</span><div><b>Your rules</b>Data access, approvals and an audit trail, set firm-wide.</div></li>
           <li><span class="ic">✓</span><div><b>Your people</b>Agents draft and flag. A person signs off where your policies require it.</div></li>
         </ul>
       </div>
-      <figure class="diagram" aria-label="Diagram: your systems feed a governed operating layer that runs specialist AI agents for your team">
-        <div class="diagram-top"><span>Operating layer · example</span><span class="live">Running</span></div>
-        <div class="diagram-wrap"><svg viewBox="0 0 600 400" role="img" aria-hidden="true">
-        <text class="d-col" x="20" y="26">YOUR SYSTEMS</text>
-        <text class="d-col" x="300" y="26" text-anchor="middle">GOVERNED LAYER</text>
-        <text class="d-col" x="580" y="26" text-anchor="end">SPECIALIST AGENTS</text>
-
-        <!-- wires -->
-        <g>
-          <path class="d-wire" d="M168 64 C200 64 200 120 222 120"/>
-          <path class="d-wire" d="M168 132 C196 132 196 160 222 160"/>
-          <path class="d-wire" d="M168 200 C196 200 196 200 222 200"/>
-          <path class="d-wire" d="M168 268 C196 268 196 240 222 240"/>
-          <path class="d-wire" d="M378 120 C400 120 404 64 432 64"/>
-          <path class="d-wire" d="M378 160 C402 160 404 132 432 132"/>
-          <path class="d-wire" d="M378 220 C402 220 404 200 432 200"/>
-          <path class="d-wire" d="M378 260 C400 260 404 268 432 268"/>
-          <path class="d-wire" d="M300 300 L300 336"/>
-          <path class="d-flow" d="M168 64 C200 64 200 120 222 120"/>
-          <path class="d-flow b" d="M168 132 C196 132 196 160 222 160"/>
-          <path class="d-flow c" d="M168 200 C196 200 196 200 222 200"/>
-          <path class="d-flow" d="M168 268 C196 268 196 240 222 240"/>
-          <path class="d-flow c" d="M378 120 C400 120 404 64 432 64"/>
-          <path class="d-flow" d="M378 160 C402 160 404 132 432 132"/>
-          <path class="d-flow b" d="M378 220 C402 220 404 200 432 200"/>
-          <path class="d-flow c" d="M378 260 C400 260 404 268 432 268"/>
-          <path class="d-flow b" d="M300 300 L300 336"/>
-        </g>
-
-        <!-- systems -->
-        <g class="d-node"><rect x="20" y="42" width="148" height="44" rx="5"/><text x="34" y="62">CRM</text><text class="sub" x="34" y="77">SYSTEM OF RECORD</text></g>
-        <g class="d-node"><rect x="20" y="110" width="148" height="44" rx="5"/><text x="34" y="130">Email &amp; calendar</text><text class="sub" x="34" y="145">MEETINGS, THREADS</text></g>
-        <g class="d-node"><rect x="20" y="178" width="148" height="44" rx="5"/><text x="34" y="198">Documents</text><text class="sub" x="34" y="213">TEMPLATES, NOTES</text></g>
-        <g class="d-node"><rect x="20" y="246" width="148" height="44" rx="5"/><text x="34" y="266">Market data</text><text class="sub" x="34" y="281">SIGNALS, APIS</text></g>
-
-        <!-- core -->
-        <g class="d-core">
-          <rect x="222" y="42" width="156" height="258" rx="7"/>
-          <text class="title" x="238" y="70">Your rules</text>
-          <text x="238" y="88" class="muted-t">firm-wide, auditable</text>
-          <g class="row"><rect x="236" y="106" width="128" height="26" rx="3"/><text x="248" y="123">MEMORY</text></g>
-          <g class="row"><rect x="236" y="146" width="128" height="26" rx="3"/><text x="248" y="163">DATA ACCESS</text></g>
-          <g class="row"><rect x="236" y="186" width="128" height="26" rx="3"/><text x="248" y="203">APPROVALS</text></g>
-          <g class="row"><rect x="236" y="226" width="128" height="26" rx="3"/><text x="248" y="243">AUDIT TRAIL</text></g>
-          <g class="row"><rect x="236" y="266" width="128" height="20" rx="3" style="fill:none"/><text x="248" y="280" class="mint-t">HUMAN SIGN-OFF</text></g>
-        </g>
-
-        <!-- agents -->
-        <g class="d-node d-agent"><rect x="432" y="42" width="148" height="44" rx="5"/><rect class="sq" x="446" y="59" width="9" height="9"/><text x="464" y="68">Lead intelligence</text></g>
-        <g class="d-node d-agent"><rect x="432" y="110" width="148" height="44" rx="5"/><rect class="sq" x="446" y="127" width="9" height="9"/><text x="464" y="136">Sourcing</text></g>
-        <g class="d-node d-agent"><rect x="432" y="178" width="148" height="44" rx="5"/><rect class="sq" x="446" y="195" width="9" height="9"/><text x="464" y="204">Meeting notes</text></g>
-        <g class="d-node d-agent"><rect x="432" y="246" width="148" height="44" rx="5"/><rect class="sq" x="446" y="263" width="9" height="9"/><text x="464" y="272">Proposal drafts</text></g>
-
-        <!-- people -->
-        <g class="d-people"><rect x="160" y="336" width="280" height="40" rx="5"/><text x="300" y="361" text-anchor="middle">Your people, inside the tools they already use</text></g>
-      </svg></div>
-        <figcaption>How we build: on top of the systems you already run, with your rules and a person signing off where your policies require it.</figcaption>
+      </div>
+      <figure class="story" aria-label="Example: a trigger in one of your systems is checked against your rules, an AI agent drafts the work, and a person approves it">
+        <div class="stage">
+      <div class="stage-top"><span>Operating layer · example</span><span class="live">Running</span></div>
+      <div class="lanes">
+        <div class="lane" id="L1"><h4>1 · Your systems <b id="srcname"></b></h4><div class="src" id="tiles"></div><div class="evt" id="evt"><small id="evt-k"></small><span id="evt-t"></span></div></div>
+        <div class="lane" id="L2"><h4>2 · Your rules</h4><div class="rules" id="rules"></div></div>
+        <div class="lane" id="L3"><h4>3 · AI agent</h4><div class="agent"><span class="badge"><svg class="si"><use id="ag-ic" href="#i-pen"/></svg></span><span id="ag-name"></span></div><div class="draft" id="draft"><b id="dr-t"></b><span id="dr-s"></span><div class="bar"><i style="--w:92%"></i></div><div class="bar"><i style="--w:76%"></i></div><div class="bar"><i style="--w:58%"></i></div></div></div>
+        <div class="lane" id="L4"><h4>4 · Your people</h4><div class="person"><span class="av"><svg class="si"><use href="#i-person"/></svg></span><div><b id="pp-n"></b><span id="pp-r"></span></div></div><div class="approve" id="appr">Approve</div></div>
+      </div>
+      <div class="dots" id="sdots"></div>
+    </div>
       </figure>
     </div>
   </section>
@@ -551,9 +579,9 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
     </div>
   </section>
 
-  <section class="why" id="why">
+  <section class="why nophoto" id="why">
     <div class="wrap">
-      <div class="why-photo"><div class="ph headshot" role="img" aria-label="Moshe David, founder of Automagic"><span class="hs-note">Moshe's headshot</span></div></div>
+      <!-- headshot slot: add <div class="why-photo"><div class="ph has-img"><img src="/assets/home/founder.jpg" alt="Moshe David"></div></div> and remove .why.nophoto -->
       <div>
         <span class="kicker">Why Automagic</span>
         <blockquote><p>AI only pays off when it fits how your people already work.</p><p>So we start by listening, then we build, and we stay to make sure it gets used.</p></blockquote>
@@ -659,5 +687,44 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 })();
 </script>
 
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SYS=[{k:'crm',n:'CRM',c:'#FF8A70'},{k:'mail',n:'Email & calendar',c:'#7CC4F5'},{k:'doc',n:'Documents',c:'#F6C15B'},{k:'data',n:'Market data',c:'#B9E66E'}];
+const B=[['mem','Memory'],['key','Access'],['check','Approvals'],['audit','Audit']];
+const SC=[
+ {sys:1,k:'New email',t:'Client brief: “Can you scope a Q1 hiring push?”',ag:'pen',an:'Proposal drafts',dt:'Proposal draft v1',ds:'Scope, timeline and fixed price',pn:'Account lead',pr:'Reviews the draft'},
+ {sys:0,k:'CRM update',t:'Deal moved to “Discovery” at Northwind',ag:'target',an:'Lead intelligence',dt:'Account brief',ds:'3 buying signals, 2 contacts to call',pn:'Sales director',pr:'Checks before outreach'},
+ {sys:2,k:'Calendar',t:'Client call ended · 42 min recording',ag:'note',an:'Meeting notes',dt:'Call summary',ds:'6 follow-ups, CRM fields filled',pn:'Consultant',pr:'Confirms the follow-ups'}];
+const tiles=document.getElementById('tiles');
+tiles.innerHTML=SYS.map((s,i)=>`<div class="tile" style="--tc:${s.c}" data-i="${i}"><svg class="si"><use href="#i-${s.k}"/></svg>${s.n.split(' ')[0]}</div>`).join('');
+const rules=document.getElementById('rules');
+rules.innerHTML=B.map(b=>`<div class="rule"><svg class="si"><use href="#i-${b[0]}"/></svg>${b[1]}<span class="ok">✓</span></div>`).join('');
+const dots=document.getElementById('sdots');dots.innerHTML=SC.map(()=>'<span></span>').join('');
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(){
+  for(let n=0;;n=(n+1)%SC.length){
+    const s=SC[n],c=SYS[s.sys].c;
+    document.querySelector('.story .stage').style.setProperty('--c',c);
+    dots.querySelectorAll('span').forEach((d,i)=>d.classList.toggle('on',i===n));
+    ['L1','L2','L3','L4'].forEach(l=>$(l).classList.remove('on'));
+    tiles.querySelectorAll('.tile').forEach(t=>t.classList.remove('hot'));
+    $('evt').classList.remove('show');$('draft').classList.remove('show');$('appr').classList.remove('yes');$('appr').textContent='Approve';
+    rules.querySelectorAll('.rule').forEach(r=>r.classList.remove('done'));
+    $('srcname').textContent=SYS[s.sys].n.split(' ')[0];$('evt-k').textContent=s.k;$('evt-t').textContent=s.t;$('evt').style.borderLeftColor=c;
+    $('ag-ic').setAttribute('href','#i-'+s.ag);$('ag-name').textContent=s.an;$('dr-t').textContent=s.dt;$('dr-s').textContent=s.ds;$('pp-n').textContent=s.pn;$('pp-r').textContent=s.pr;
+    await wait(500);
+    $('L1').classList.add('on');tiles.querySelector(`[data-i="${s.sys}"]`).classList.add('hot');await wait(500);$('evt').classList.add('show');await wait(1300);
+    $('L2').classList.add('on');for(const r of rules.querySelectorAll('.rule')){r.classList.add('done');await wait(380);}await wait(400);
+    $('L3').classList.add('on');await wait(300);$('draft').classList.add('show');await wait(1700);
+    $('L4').classList.add('on');await wait(900);$('appr').classList.add('yes');$('appr').textContent='Approved ✓';await wait(2200);
+  }
+}
+if(reduce){/* static end state */const s=SC[0];$('L1').classList.add('on');$('evt-k').textContent=s.k;$('evt-t').textContent=s.t;$('evt').classList.add('show');rules.querySelectorAll('.rule').forEach(r=>r.classList.add('done'));$('ag-name').textContent=s.an;$('dr-t').textContent=s.dt;$('dr-s').textContent=s.ds;$('draft').classList.add('show');$('pp-n').textContent=s.pn;$('pp-r').textContent=s.pr;$('appr').classList.add('yes');$('appr').textContent='Approved ✓';}
+else play();
+
+}
+</script>
 </body>
 </html>
