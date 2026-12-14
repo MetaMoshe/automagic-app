@@ -356,6 +356,47 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
 .vb .video-media.playing .dur{display:none}
 @media (max-width:980px){.vb .video-media{min-height:0;aspect-ratio:16/9}}
 
+.vb .hero-media .ph{--ar:1/1}
+.vb .hero-media .ph.has-img img{object-position:85% 50%}
+/* full-width video band */
+.vb .vband{position:relative;overflow:hidden;color:#fff;background:var(--g-950);min-height:min(78vh,720px);display:flex;align-items:center}
+.vb .vbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vb .vband::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,23,21,.96) 0%,rgba(5,23,21,.88) 38%,rgba(14,44,39,.62) 70%,rgba(22,66,58,.42) 100%),linear-gradient(0deg,rgba(5,23,21,.55),transparent 45%);mix-blend-mode:normal;pointer-events:none}
+.vb .vband .wrap{position:relative;z-index:1;width:100%;padding-block:120px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.vb .vband h2{color:#fff;font-size:clamp(36px,5vw,64px);max-width:12ch}
+.vb .vband h2 em{color:var(--mint)}
+.vb .vband p{color:var(--on-dk);max-width:46ch;font-size:17.5px}
+.vb .vband .kicker{color:var(--mint)}
+.vb .vband .btn{background:var(--mint);color:var(--mint-ink);margin-top:10px}
+.vb .vband .btn .dur{font-family:var(--f-mono);font-size:11.5px;font-weight:500;opacity:.7;margin-left:6px}
+.vmodal{width:min(1100px,calc(100vw - 32px));padding:0;border:0;background:#000;border-radius:10px;overflow:visible}
+.vmodal::backdrop{background:rgba(5,23,21,.86)}
+.vmodal video{display:block;width:100%;height:auto;border-radius:10px}
+.vclose{position:absolute;top:-48px;right:0;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+/* Why Automagic band (from option A) */
+.vb .why{background:linear-gradient(120deg,var(--g-950) 0%,var(--g-800) 60%,#1B6151 100%);color:var(--on-dk)}
+.vb .why .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:64px;padding-block:104px;align-items:center}
+.vb .why .ph{--ar:4/5;border-radius:8px;max-width:320px}
+.vb .why .kicker{color:var(--mint)}
+.vb .why blockquote{margin-top:22px;font-family:var(--f-disp);font-weight:500;letter-spacing:-.025em;font-size:clamp(26px,3vw,40px);line-height:1.18;color:#fff}
+.vb .why blockquote p+p{margin-top:16px;color:var(--on-dk-mut)}
+.vb .why .who{margin-top:30px;font-size:14.5px;color:var(--on-dk-mut)}
+.vb .why .who b{display:block;color:#fff;font-weight:600}
+.vb .why .headshot{display:flex;align-items:flex-end;padding:16px}
+.vb .hs-note{position:relative;font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mint);background:rgba(5,23,21,.7);padding:5px 9px;border-radius:3px}
+/* Engagement model (from option A) */
+.vb .em-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end;margin-bottom:44px}
+.vb .em-head h2{margin-top:14px}
+.vb .em-head h2 .soft{display:block;color:var(--faint);font-weight:500}
+.vb .em-head p{color:var(--muted);font-size:15.5px;max-width:46ch}
+.vb .em{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.vb .em div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.vb .em .k{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--g-600)}
+.vb .em b{font-family:var(--f-disp);font-weight:600;font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.vb .em span:last-child{font-size:14px;color:var(--muted)}
+@media (max-width:980px){.vb .why .wrap,.vb .em-head{grid-template-columns:minmax(0,1fr);gap:32px}.vb .em{grid-template-columns:repeat(2,minmax(0,1fr))}.vb .vband{min-height:0}.vb .vband .wrap{padding-block:88px}}
+@media (max-width:560px){.vb .em{grid-template-columns:minmax(0,1fr)}.vb .why .ph{max-width:220px}}
+@media (prefers-reduced-motion:reduce){.vb .vbg{display:none}.vb .vband{background:var(--g-950) url(/assets/home/promo-poster.jpg) center/cover}}
 </style>
 </head>
 <body>
@@ -386,7 +427,7 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
         <div class="hero-meta"><span>AI Transformation</span><span>AI Strategy</span><span>AI Product Build</span></div>
       </div>
       <div class="hero-media">
-        <div class="ph has-img"><img src="/assets/home/hero.jpg" alt="Team working session with sticky notes on the wall" decoding="async"><span class="tint"></span></div>
+        <div class="ph has-img"><img src="/assets/home/hero.jpg" alt="Two colleagues talking at a table beside a laptop" decoding="async"><span class="tint"></span></div>
         <div class="float f1"><span class="ic">✎</span><div><b>Meeting notes agent</b><span>Summary and 6 follow-ups drafted from this morning's client call</span></div></div>
         <div class="float f2"><span class="ic">✓</span><div><b>Human sign-off</b><span>Proposal draft approved by the account lead</span></div></div>
         <div class="float f3"><span class="ic">◆</span><div><b>Lead intelligence</b><span>3 new signals in your CRM this week</span></div></div>
@@ -403,7 +444,7 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
       <div class="center-head"><span class="kicker">Services</span><h2>Three ways to <em>work with us</em></h2><p>Every engagement starts from what discovery finds, not from a product we want to sell. Pick the shape that fits where you are.</p></div>
       <div class="svc-rows">
         <div class="svc-row"><div><span class="tag">Firm-wide</span><h3>AI Transformation</h3></div><div><p>Discovery, a roadmap and AI built into how the whole organisation works. We take responsibility for the outcome and stay on to run it.</p><ul><li>Discovery and AI Transformation Report</li><li>Agents and tools delivered in waves</li><li>Training, champions and adoption</li><li>Fractional Transformation Lead</li></ul></div><div class="ph has-img"><img src="/assets/home/workshop.jpg" alt="Facilitator leading a workshop at a whiteboard" decoding="async"><span class="tint"></span></div></div>
-        <div class="svc-row"><div><span class="tag">Plan first</span><h3>AI Strategy</h3></div><div><p>Research, discovery and a prioritised plan for where AI creates value, ready to act on with us or on your own.</p><ul><li>Interviews and workflow mapping</li><li>Data, systems and governance audit</li><li>Roadmap by impact, effort and readiness</li><li>Build, buy or configure view per item</li></ul></div><div class="ph light has-img"><img src="/assets/home/interview.jpg" alt="Two colleagues in a one-to-one conversation" decoding="async"><span class="tint"></span></div></div>
+        <div class="svc-row"><div><span class="tag">Plan first</span><h3>AI Strategy</h3></div><div><p>Research, discovery and a prioritised plan for where AI creates value, ready to act on with us or on your own.</p><ul><li>Interviews and workflow mapping</li><li>Data, systems and governance audit</li><li>Roadmap by impact, effort and readiness</li><li>Build, buy or configure view per item</li></ul></div><div class="ph light has-img"><img src="/assets/home/sticky.jpg" alt="Team working session with sticky notes on the wall" decoding="async"><span class="tint"></span></div></div>
         <div class="svc-row"><div><span class="tag">Ship a product</span><h3>AI Product Build</h3></div><div><p>Designing and shipping AI-powered products and features for your own customers, from first architecture to production.</p><ul><li>Product and system design</li><li>Agent, model and data architecture</li><li>Production build and launch</li><li>Fractional CTO, if you need one</li></ul></div><div class="ph has-img"><img src="/assets/home/engineers.jpg" alt="Two engineers working together at a screen" decoding="async"><span class="tint"></span></div></div>
       </div>
     </div>
@@ -482,14 +523,19 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
     </div>
   </section>
 
-  <section class="video" id="video">
+  <section class="vband" id="video">
+    <video class="vbg" id="vbg" autoplay muted loop playsinline preload="metadata" poster="/assets/home/promo-poster.jpg" aria-hidden="true" tabindex="-1"><source src="/assets/home/automagic-promo.mp4" type="video/mp4"></video>
     <div class="wrap">
-      <div class="video-box">
-        <div class="video-copy"><span class="kicker">See how we work</span><h2>Automagic in about a minute</h2><p>How we find where AI pays off, build it into the systems you already run, and keep it running.</p><button class="btn" type="button" data-play>▶&nbsp; Watch with sound</button></div>
-        <div class="video-media" id="vmedia"><video id="promo" preload="none" playsinline poster="/assets/home/promo-poster.jpg" aria-label="Automagic promo video"><source src="/assets/home/automagic-promo.mp4" type="video/mp4"></video><button class="play" type="button" data-play aria-label="Play video"></button><span class="dur">1:10</span></div>
-      </div>
+      <span class="kicker">See how we work</span>
+      <h2>Automagic in <em>about a minute</em></h2>
+      <p>How we find where AI pays off, build it into the systems you already run, and keep it running.</p>
+      <button class="btn" type="button" data-play>▶&nbsp; Watch with sound <span class="dur">1:10</span></button>
     </div>
   </section>
+  <dialog class="vmodal" id="vmodal" aria-label="Automagic promo video">
+    <button class="vclose" type="button" id="vclose" aria-label="Close video">×</button>
+    <video id="promo" controls playsinline preload="none" poster="/assets/home/promo-poster.jpg"><source src="/assets/home/automagic-promo.mp4" type="video/mp4"></video>
+  </dialog>
 
   <section class="sec bg-paper" id="process">
     <div class="wrap">
@@ -505,6 +551,17 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
     </div>
   </section>
 
+  <section class="why" id="why">
+    <div class="wrap">
+      <div class="why-photo"><div class="ph headshot" role="img" aria-label="Moshe David, founder of Automagic"><span class="hs-note">Moshe's headshot</span></div></div>
+      <div>
+        <span class="kicker">Why Automagic</span>
+        <blockquote><p>AI only pays off when it fits how your people already work.</p><p>So we start by listening, then we build, and we stay to make sure it gets used.</p></blockquote>
+        <div class="who"><b>Moshe David</b>Founder, Automagic</div>
+      </div>
+    </div>
+  </section>
+
   <section class="sec people">
     <div class="wrap">
       <div class="people-media">
@@ -516,8 +573,6 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
         <span class="kicker">Who you'll work with</span>
         <h2>Senior people, <em>in the room with your team</em></h2>
         <p>The people who run discovery are the people who design and build what comes out of it. We train your teams in person, hold office hours and stay on to run what we've built.</p>
-        <blockquote>“AI only pays off when it fits how your people already work. So we start by listening.”</blockquote>
-        <p class="who">Moshe David, Founder</p>
       </div>
     </div>
   </section>
@@ -545,17 +600,22 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
           <div><span class="k">Return</span><b>Months to payback</b><span>Time value plus new revenue, against total cost.</span></div>
         </div>
       </div>
-      <div style="margin-top:96px">
-        <span class="kicker">Engagement model</span>
-        <h2 style="margin:12px 0 36px;max-width:22ch">Pay for leadership, expertise and what's built, <em>each on its own terms</em></h2>
-        <div class="model">
-          <div><span class="k">Start</span><b>Discovery</b><span>A fixed-price 3–4 day investigation, report and leadership readout.</span></div>
-          <div><span class="k">Lead</span><b>Fractional Transformation Lead</b><span>A senior lead for your AI programme: roadmap, governance, vendors and adoption.</span></div>
-          <div><span class="k">Support</span><b>Monthly consultancy</b><span>Architecture, delivery management, monitoring and ongoing changes.</span></div>
-          <div><span class="k">Build</span><b>Fixed price per tool</b><span>Every agent or tool priced and agreed before its wave starts.</span></div>
-        </div>
-        <p class="foot-note">External costs such as AI models, hosting and data providers are billed to you directly, at cost.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="engagement">
+    <div class="wrap">
+      <div class="em-head">
+        <div><span class="kicker">Engagement model</span><h2>Pay for what you need<span class="soft">Each on its own terms</span></h2></div>
+        <p>Leadership, expertise and what's built are priced separately, so you always know what each part costs.</p>
       </div>
+      <div class="em">
+        <div><span class="k">Start</span><b>Discovery</b><span>A fixed-price 3–4 day investigation, report and leadership readout.</span></div>
+        <div><span class="k">Lead</span><b>Fractional Transformation Lead</b><span>A senior lead for your AI programme: roadmap, governance, vendors and adoption.</span></div>
+        <div><span class="k">Support</span><b>Monthly consultancy</b><span>Architecture, delivery management, monitoring and ongoing changes.</span></div>
+        <div><span class="k">Build</span><b>Fixed price per tool</b><span>Every agent or tool priced and agreed before its wave starts.</span></div>
+      </div>
+      <p class="foot-note">External costs such as AI models, hosting and data providers are billed to you directly, at cost.</p>
     </div>
   </section>
 
@@ -588,11 +648,14 @@ html{scroll-behavior:smooth;scroll-padding-top:80px}
       try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1800)},sel);}catch(e){sel();}
     });
   });
-  var v=document.getElementById('promo'), m=document.getElementById('vmedia');
-  function play(){m.classList.add('playing');v.controls=true;v.muted=false;var p=v.play();if(p&&p.catch)p.catch(function(){});
-    if(this&&this.closest&&this.closest('.video-copy'))m.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});}
-  document.querySelectorAll('[data-play]').forEach(function(b){b.addEventListener('click',play)});
-  v.addEventListener('ended',function(){v.controls=false;m.classList.remove('playing');v.load();});
+  var dlg=document.getElementById('vmodal'), v=document.getElementById('promo'), bg=document.getElementById('vbg');
+  if(reduce&&bg){bg.removeAttribute('autoplay');bg.pause();}
+  function openV(){if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');if(bg)bg.pause();v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  function closeV(){v.pause();if(dlg.close)dlg.close();else dlg.removeAttribute('open');}
+  dlg.addEventListener('close',function(){v.pause();if(bg&&!reduce){var q=bg.play();if(q&&q.catch)q.catch(function(){});}});
+  document.getElementById('vclose').addEventListener('click',closeV);
+  dlg.addEventListener('click',function(e){if(e.target===dlg)closeV();});
+  document.querySelectorAll('[data-play]').forEach(function(b){b.addEventListener('click',openV)});
 })();
 </script>
 
