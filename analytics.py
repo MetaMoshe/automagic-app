@@ -542,7 +542,7 @@ def all_visitors():
     elif show == "booked":
         rows = [x for x in rows if "Opened Book a Call" in x["acts"]]
     return render_template_string(VISITOR_LIST, rows=rows[:300], more=max(0, len(rows) - 300), days=days, periods=PERIODS,
-                                  show=show, n_all=n_all, n_ret=n_ret, n_known=n_known, dur=dur)
+                                  show=show, n_all=n_all, n_ret=n_ret, n_known=n_known, dur=dur, geo=S.geo_status())
 
 
 VISITOR_LIST = U.head("people", "All visitors") + CSS + """
@@ -564,4 +564,5 @@ VISITOR_LIST = U.head("people", "All visitors") + CSS + """
 {% else %}<div class="card empty">No visitors match in this period.</div>{% endif %}</section>
 <style>.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.ret{border-color:var(--cyan);color:var(--cyan)}small.did{display:block;color:var(--muted);font-size:12px;margin-top:3px}</style>
 <p class="mono" style="margin:32px 0 0;text-transform:none;letter-spacing:0">A visitor is one browser: the same person on another device or after clearing their browser data shows as a new visitor. Visits counts sessions over all time (a new session starts after 30 minutes away). Returning means more than one session, or first seen before this period. Place and device are from their latest visit; locations are approximate. Times are UTC.</p>
+<p class="mono" style="margin:10px 0 0;text-transform:none;letter-spacing:0">City lookup: {% if geo[0] %}on (database from {{ geo[1] }}).{% else %}off, so only the country is known. {{ geo[1] }}{% endif %}</p>
 """ + U.FOOT

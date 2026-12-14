@@ -152,10 +152,13 @@ def _geo_download():
     try:
         fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        if time.time() - os.path.getmtime(lock) < 1800:
-            return  # another worker is downloading
-        os.remove(lock)
-        return
+        try:
+            if time.time() - os.path.getmtime(lock) < 900:
+                return  # another worker is downloading
+            os.remove(lock)  # left behind by a worker that was stopped mid-download (e.g. a deploy)
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except OSError:
+            return
     try:
         today = datetime.now(timezone.utc)
         months = [today.strftime("%Y-%m"), (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")]
@@ -163,16 +166,42 @@ def _geo_download():
             url = f"https://download.db-ip.com/free/dbip-city-lite-{m}.mmdb.gz"
             try:
                 tmp = GEO_FILE + ".part"
-                with urllib.request.urlopen(url, timeout=120) as r, gzip.GzipFile(fileobj=r) as gz, open(tmp, "wb") as out:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; AutomagicSite/1.0)"})
+                with urllib.request.urlopen(req, timeout=300) as r, gzip.GzipFile(fileobj=r) as gz, open(tmp, "wb") as out:
                     shutil.copyfileobj(gz, out, 1 << 20)
                 os.replace(tmp, GEO_FILE)
                 app.logger.info("Geo database updated from %s", url)
+                _geo_status("")
                 return
             except Exception as e:  # try last month's file
                 app.logger.warning("Geo download failed for %s: %s", url, e)
+                _geo_status(f"{url.rsplit('/', 1)[-1]}: {e}")
     finally:
         os.close(fd)
         os.remove(lock)
+
+
+def _geo_status(err):
+    """Remember the last download error (shared by all workers) so the admin can show it."""
+    try:
+        with open(GEO_FILE + ".err", "w") as f:
+            f.write(f"{now()} {err}"[:300] if err else "")
+    except OSError:
+        pass
+
+
+def geo_status():
+    """For the admin: whether city lookup works, and why not if it doesn't."""
+    if _geo_reader():
+        return True, datetime.fromtimestamp(_geo["mtime"], timezone.utc).strftime("%Y-%m-%d")
+    try:
+        with open(GEO_FILE + ".err") as f:
+            err = f.read().strip()
+    except OSError:
+        err = ""
+    if os.path.exists(GEO_FILE + ".lock"):
+        return False, "downloading the city database now"
+    return False, err or "city database not downloaded yet"
 
 
 def _geo_reader():
