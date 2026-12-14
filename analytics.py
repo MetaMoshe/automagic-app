@@ -24,6 +24,7 @@ from flask import redirect, render_template_string, request
 
 import activity as A
 import admin_ui as U
+import geo as G
 import portal as P
 import server as S
 from admin import bp, guard
@@ -153,9 +154,9 @@ def analytics():
     countries, cities = defaultdict(set), defaultdict(set)
     for v in views:
         per[v.path].append(v)
-        countries[v.country or "Unknown"].add(v.vid)
+        countries[G.country_label(v.country)].add(v.vid)
         if v.city:
-            cities[f"{v.city}, {v.country}"].add(v.vid)
+            cities[G.place(v.city, v.country)].add(v.vid)
         devices[v.device] += 1
     for vs in sess.values():
         entries[vs[0].path] += 1
@@ -243,9 +244,9 @@ def analytics_page():
     countries, cities = defaultdict(set), defaultdict(set)
     for v in mine:
         devices[v.device] += 1
-        countries[v.country or "Unknown"].add(v.vid)
+        countries[G.country_label(v.country)].add(v.vid)
         if v.city:
-            cities[f"{v.city}, {v.country}"].add(v.vid)
+            cities[G.place(v.city, v.country)].add(v.vid)
     return render_template_string(
         PAGE, path=path, days=days, periods=PERIODS, series=series, peak=peak, dur=dur, e=e,
         views=len(mine), visitors=len({v.vid for v in mine}), reach=reach, sections=sections, actions=actions,
@@ -292,7 +293,7 @@ def journey():
         end = (datetime.strptime(vs[-1].at, "%Y-%m-%dT%H:%M:%SZ") + timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
         sess.append({"leads": [l for l in leads if vs[0].at <= l[1] <= end],"start": vs[0].at, "end": vs[-1].at, "views": vs, "time": sum(v.active or 0 for v in vs),
                      "tracked": any(v.tracked for v in vs), "ref": vs[0].ref, "utm": fmt_utm(vs[0].utm) if vs[0].utm else "",
-                     "device": vs[0].device, "place": ", ".join(x for x in (vs[0].city, vs[0].country) if x)})
+                     "device": vs[0].device, "place": G.place(vs[0].city, vs[0].country)})
     access = S.q("SELECT MIN(at), COUNT(*) FROM access WHERE email = ?", (email,), one=True) if email else None
     pages = defaultdict(lambda: [0, 0])
     for v in views:
@@ -528,7 +529,7 @@ def all_visitors():
             "vid": vid, "email": emails.get(vid), "first": f_at, "last": last.at, "sessions": n_sess,
             "returning": n_sess > 1 or f_at < since(days), "views": len(vs), "pages": len({v.path for v in vs}),
             "time": sum(v.active or 0 for v in vs), "device": last.device,
-            "place": ", ".join(x for x in (last.city, last.country) if x), "country": last.country or "",
+            "place": G.place(last.city, last.country), "country": last.country or "",
             "ref": next((v.ref for v in vs if v.ref), ""), "utm": next((fmt_utm(v.utm) for v in vs if v.utm), ""),
             "acts": [a for a in acts if not a.startswith("Book a Call button")],
         })
@@ -558,7 +559,7 @@ VISITOR_LIST = U.head("people", "All visitors") + CSS + """
 {% for x in rows %}<tr class="rowlink" onclick="location.href=this.querySelector('a').href"><td><a href="/admin/visitors/journey?{{ ('email=' ~ (x.email|urlencode)) if x.email else ('vid=' ~ x.vid) }}">{{ x.email or ('Anonymous · ' ~ x.vid[:6]) }}</a>{% if x.acts %}<small class="did">{{ x.acts[:4]|join(' · ') }}{% if x.acts|length > 4 %} · +{{ x.acts|length - 4 }}{% endif %}</small>{% endif %}</td>
 <td>{% if x.returning %}<span class="pill ret">Returning</span>{% else %}<span class="pill">New</span>{% endif %}</td>
 <td class="n">{{ x.sessions }}</td><td class="n">{{ x.pages }}</td><td class="n">{{ dur(x.time) if x.time else '–' }}</td>
-<td>{{ x.place or '–' }}</td><td>{{ x.device or '' }}</td><td>{{ x.utm or x.ref or 'Direct' }}</td><td class="nw">{{ x.first[:10] }}</td><td class="nw">{{ x.last[:16]|replace('T',' ') }}</td></tr>{% endfor %}
+<td class="nw">{{ x.place or '–' }}</td><td>{{ x.device or '' }}</td><td>{{ x.utm or x.ref or 'Direct' }}</td><td class="nw">{{ x.first[:10] }}</td><td class="nw">{{ x.last[:16]|replace('T',' ') }}</td></tr>{% endfor %}
 </tbody></table></div>{% if more %}<p class="sub" style="margin-top:10px">Showing the 300 most recent. {{ more }} more in this period.</p>{% endif %}
 {% else %}<div class="card empty">No visitors match in this period.</div>{% endif %}</section>
 <style>.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.ret{border-color:var(--cyan);color:var(--cyan)}small.did{display:block;color:var(--muted);font-size:12px;margin-top:3px}</style>

@@ -15,6 +15,7 @@ from flask import Blueprint, abort, redirect, render_template_string, request, s
 from werkzeug.security import generate_password_hash
 
 import admin_ui as U
+import geo as G
 import portal as P
 import server as S
 
@@ -149,7 +150,7 @@ def inbox():
     if kind in ("", "access"):
         for at, email, page, country, city in S.q("SELECT at, email, page, country, city FROM access ORDER BY at DESC LIMIT 200"):
             items.append({"at": at, "icon": "key", "href": "/admin/visitors", "title": f"{email} signed up to view the portfolio",
-                          "sub": " · ".join(x for x in (page and f"Asked for {page}", ", ".join(y for y in (city, country) if y)) if x) or "Portfolio access"})
+                          "sub": " · ".join(x for x in (page and f"Asked for {page}", G.place(city, country)) if x) or "Portfolio access"})
     items.sort(key=lambda i: i["at"], reverse=True)
     for i in items:
         i["unread"] = i.get("fresh", True) and i["at"] > t
@@ -319,9 +320,9 @@ def visitors():
     people = S.q("SELECT email, COUNT(*), MAX(at), COUNT(DISTINCT path) FROM visits WHERE email IS NOT NULL GROUP BY email ORDER BY MAX(at) DESC LIMIT 200")
     last_place = {}
     for email, country, city in S.q("SELECT email, country, city FROM visits WHERE email IS NOT NULL AND country IS NOT NULL ORDER BY at"):
-        last_place[email] = ", ".join(x for x in (city, country) if x)
+        last_place[email] = G.place(city, country)
     import analytics as A
-    return render_template_string(VISITORS, access=access, people=people, last_place=last_place,
+    return render_template_string(VISITORS, place=G.place, access=access, people=people, last_place=last_place,
                                   spent=A.people_time(), dur=A.dur,
                                   tot_access=S.q("SELECT COUNT(*), COUNT(DISTINCT email) FROM access", one=True))
 
@@ -412,7 +413,7 @@ VISITORS = U.head("visitors", "Access and visitors") + """
 <div class="ph"><div><h2>Access and visitors</h2><p>People who signed up with their email to view the portfolio, and what they looked at.</p></div></div>
 <section id="access"><h2 style="font-size:19px">Access emails <span class="pill">{{ tot_access[1] }}</span> <a href="/admin/export/access.csv">Download CSV</a></h2>
 {% if access %}<div class="tw"><table><thead><tr><th>Signed up (UTC)</th><th>Email</th><th>First page asked for</th><th>Location</th></tr></thead><tbody>
-{% for at, email, page, country, city in access %}<tr><td class="nw">{{ at[:16]|replace('T',' ') }}</td><td><a href="mailto:{{ email }}">{{ email }}</a></td><td>{{ page }}</td><td>{{ [city, country]|select|join(', ') }}</td></tr>{% endfor %}
+{% for at, email, page, country, city in access %}<tr><td class="nw">{{ at[:16]|replace('T',' ') }}</td><td><a href="mailto:{{ email }}">{{ email }}</a></td><td>{{ page }}</td><td>{{ place(city, country) }}</td></tr>{% endfor %}
 </tbody></table></div>{% else %}<div class="card empty">No sign-ups yet.</div>{% endif %}</section>
 <section id="people"><h2 style="font-size:19px">Visitor activity by email</h2><p style="color:var(--muted);font-size:14px;margin:-6px 0 12px">Click someone to see their journey: every visit, page, time spent and how far they read.</p>
 {% if people %}<div class="tw"><table><thead><tr><th>Email</th><th>Page views</th><th>Pages seen</th><th>Time spent</th><th>Last seen (UTC)</th><th>Location</th></tr></thead><tbody>
