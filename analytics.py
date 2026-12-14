@@ -236,12 +236,17 @@ def analytics_page():
                       "scroll": max([v.scroll or 0 for v in vs]), "last": vs[-1].at} for k, vs in people.items()),
                     key=lambda p: p["last"], reverse=True)
     devices = defaultdict(int)
+    countries, cities = defaultdict(set), defaultdict(set)
     for v in mine:
         devices[v.device] += 1
+        countries[v.country or "Unknown"].add(v.vid)
+        if v.city:
+            cities[f"{v.city}, {v.country}"].add(v.vid)
     return render_template_string(
         PAGE, path=path, days=days, periods=PERIODS, series=series, peak=peak, dur=dur, e=e,
         views=len(mine), visitors=len({v.vid for v in mine}), reach=reach, sections=sections, actions=actions,
-        came=top(came), went=top(went), people=people[:50], devices=top(devices, 3), tracking_since=tracking_since())
+        came=top(came), went=top(went), people=people[:50], devices=top(devices, 3),
+        countries=top({k: len(x) for k, x in countries.items()}), cities=top({k: len(x) for k, x in cities.items()}), tracking_since=tracking_since())
 
 
 # ---------------------------------------------------------------- one visitor
@@ -419,6 +424,10 @@ PAGE = BARS + U.head("chart", "Page analytics") + CSS + """
 <div class="card"><p class="mono">Came from</p>{{ bars(came, 'No sessions yet.', True) }}</div>
 <div class="card"><p class="mono">Went next</p>{{ bars(went, 'No sessions yet.', True) }}</div>
 <div class="card"><p class="mono">Devices</p>{{ bars(devices, 'No visits yet.') }}</div>
+</div></section>
+<section><div class="split">
+<div class="card"><p class="mono">Countries · visitors</p>{{ bars(countries, 'No visits yet.') }}</div>
+<div class="card"><p class="mono">Cities · visitors</p>{{ bars(cities, 'No city data yet.') }}</div>
 </div></section>
 <section><h2 style="font-size:19px">Signed-in viewers</h2>
 {% if people %}<div class="tw"><table><thead><tr><th>Email</th><th class="n">Views</th><th class="n">Time on page</th><th class="n">Furthest scroll</th><th>Last viewed (UTC)</th></tr></thead><tbody>
