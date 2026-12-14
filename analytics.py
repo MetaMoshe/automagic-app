@@ -3,7 +3,10 @@
   /admin                          site-wide: traffic, engagement (time, scroll, sessions, bounce), pages,
                                   entry and exit pages, referrers, campaigns, devices, places
   /admin/analytics/page?path=...  one page: time, scroll reach, sections read, where people came from and went next
+  /admin/visitors/all             every visitor (browser), anonymous ones included: returning or new, visits,
+                                  first and last seen, place, device, what they read and did
   /admin/visitors/journey?email=  one signed-in visitor: every session and page, with time and scroll
+  /admin/visitors/journey?vid=    the same for one browser, anonymous or not
   /admin/clients/<id>/activity    one client's use of their portal: logins, time per section, clicks, downloads
 
 Data comes from the `visits` table. src/beacon.js records one row per page view and then updates it
@@ -12,6 +15,7 @@ with active reading time (seconds), scroll depth (%), the sections read and the 
 engagement tracking existed have no session id and no time or scroll; they count as views only.
 """
 import json
+from urllib.parse import quote
 import statistics
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -256,22 +260,32 @@ def journey():
     if r:
         return r
     email = request.args.get("email", "").strip()
-    if not email:
-        return redirect("/admin/visitors")
-    # Everything this browser did, including visits before the visitor gave their email.
-    vids = [x[0] for x in S.q("SELECT DISTINCT vid FROM visits WHERE email = ? AND vid IS NOT NULL AND vid <> ''", (email,))]
-    where, args = " AND (email = ?", [email]
-    if vids:
-        where += f" OR vid IN ({', '.join('?' * len(vids))})"
-        args += vids
-    views = load(where + ")", args)
+    vid = request.args.get("vid", "").strip()[:40]
+    if vid and not email:
+        # A browser that later gave an email shows under that email, with everything it did before.
+        known = S.q("SELECT email FROM visits WHERE vid = ? AND email IS NOT NULL AND email <> '' ORDER BY at DESC LIMIT 1", (vid,), one=True)
+        if known:
+            return redirect("/admin/visitors/journey?email=" + quote(known[0]))
+    if not email and not vid:
+        return redirect("/admin/visitors/all")
+    if email:
+        # Everything this browser did, including visits before the visitor gave their email.
+        vids = [x[0] for x in S.q("SELECT DISTINCT vid FROM visits WHERE email = ? AND vid IS NOT NULL AND vid <> ''", (email,))]
+        where, args = " AND (email = ?", [email]
+        if vids:
+            where += f" OR vid IN ({', '.join('?' * len(vids))})"
+            args += vids
+        views = load(where + ")", args)
+        leads = S.q("SELECT id, at, page, engagement FROM leads WHERE email = ? OR access_email = ? ORDER BY at", (email, email))
+    else:
+        views = load(" AND vid = ?", (vid,))
+        leads = []
     groups, order = defaultdict(list), []
     for v in views:
         key = v.sid or ("v:" + v.at[:13])  # older rows: group by hour
         if key not in groups:
             order.append(key)
         groups[key].append(v)
-    leads = S.q("SELECT id, at, page, engagement FROM leads WHERE email = ? OR access_email = ? ORDER BY at", (email, email))
     sess = []
     for key in reversed(order):
         vs = groups[key]
@@ -279,13 +293,13 @@ def journey():
         sess.append({"leads": [l for l in leads if vs[0].at <= l[1] <= end],"start": vs[0].at, "end": vs[-1].at, "views": vs, "time": sum(v.active or 0 for v in vs),
                      "tracked": any(v.tracked for v in vs), "ref": vs[0].ref, "utm": fmt_utm(vs[0].utm) if vs[0].utm else "",
                      "device": vs[0].device, "place": ", ".join(x for x in (vs[0].city, vs[0].country) if x)})
-    access = S.q("SELECT MIN(at), COUNT(*) FROM access WHERE email = ?", (email,), one=True)
+    access = S.q("SELECT MIN(at), COUNT(*) FROM access WHERE email = ?", (email,), one=True) if email else None
     pages = defaultdict(lambda: [0, 0])
     for v in views:
         pages[v.path][0] += 1
         pages[v.path][1] += v.active or 0
     return render_template_string(
-        JOURNEY, email=email, sess=sess, dur=dur, views=len(views), time=sum(v.active or 0 for v in views),
+        JOURNEY, email=email, vid=vid, sess=sess, dur=dur, views=len(views), time=sum(v.active or 0 for v in views),
         first=views[0].at if views else None, last=views[-1].at if views else None, access=access, leads=leads,
         pages=sorted(pages.items(), key=lambda x: (-x[1][1], -x[1][0])))
 
@@ -361,7 +375,7 @@ ANALYTICS = BARS + U.head("chart", "Analytics") + CSS + """
 """ + PERIOD_CHIPS + """
 <section><p class="mono">Traffic</p>
 <div class="tiles">
-<div class="tile"><span class="mono">Page views</span><b>{{ views }}</b><small>{{ visitors }} unique visitors, by browser</small></div>
+<a class="tile" href="/admin/visitors/all?days={{ days }}"><span class="mono">Page views</span><b>{{ views }}</b><small>{{ visitors }} unique visitors, by browser · see all</small></a>
 <div class="tile"><span class="mono">Returning visitors</span><b>{{ returning ~ '%' if returning is not none else '–' }}</b><small>had visited before this period</small></div>
 <a class="tile" href="/admin/visitors"><span class="mono">Access sign-ups</span><b>{{ access }}</b><small>{{ tot_access }} unique emails in total</small></a>
 <a class="tile" href="/admin/leads"><span class="mono">Book a Call leads</span><b>{{ leads }}</b><small>{{ tot_leads }} in total</small></a>
@@ -435,9 +449,9 @@ PAGE = BARS + U.head("chart", "Page analytics") + CSS + """
 </tbody></table></div>{% else %}<div class="card empty">No signed-in viewers in this period.</div>{% endif %}</section>
 """ + NOTE + U.FOOT
 
-JOURNEY = U.head("visitors", "Visitor journey") + CSS + """
-<p style="margin:18px 0 0"><a href="/admin/visitors">← Access and visitors</a></p>
-<div class="ph"><div><h2>{{ email }}</h2><p><a href="mailto:{{ email }}">Email them</a>{% if first %} · first seen {{ first[:10] }}, last seen {{ last[:16]|replace('T',' ') }} UTC{% endif %}</p></div></div>
+JOURNEY = U.head("people", "Visitor journey") + CSS + """
+<p style="margin:18px 0 0"><a href="/admin/visitors/all">← All visitors</a></p>
+<div class="ph"><div><h2>{{ email or ('Anonymous visitor · ' ~ vid[:6]) }}</h2><p>{% if email %}<a href="mailto:{{ email }}">Email them</a>{% else %}Hasn't given an email yet{% endif %}{% if first %} · first seen {{ first[:10] }}, last seen {{ last[:16]|replace('T',' ') }} UTC{% endif %}</p></div></div>
 <section><div class="tiles">
 <div class="tile"><span class="mono">Sessions</span><b>{{ sess|length }}</b><small>{{ views }} page views</small></div>
 <div class="tile"><span class="mono">Time spent</span><b>{{ dur(time) }}</b><small>active reading time, all visits</small></div>
@@ -447,14 +461,14 @@ JOURNEY = U.head("visitors", "Visitor journey") + CSS + """
 <section><div class="split">
 <div><h2 style="font-size:19px">Sessions, newest first</h2>
 {% for s in sess %}<div class="sess"><header><b>{{ s.start[:10] }} · {{ s.start[11:16] }}</b><span>{{ s.views|length }} {{ 'page' if s.views|length == 1 else 'pages' }}{% if s.tracked %} · {{ dur(s.time) }}{% endif %} · {{ s.device }}{% if s.place %} · {{ s.place }}{% endif %}{% if s.ref %} · from {{ s.ref }}{% endif %}{% if s.utm %} · {{ s.utm }}{% endif %}</span></header>
-<ol class="steps">{% for v in s.views %}<li><time>{{ v.at[11:16] }}</time><span class="pth"><a href="/admin/analytics/page?path={{ v.path|urlencode }}">{{ v.path }}</a>{% if v.sections %}<small>Read: {{ v.sections|join(' · ') }}</small>{% endif %}{% if v.actions %}<small>Did: {{ v.actions|join(' · ') }}</small>{% endif %}{% if not v.email %}<small>Before signing in</small>{% endif %}</span>
+<ol class="steps">{% for v in s.views %}<li><time>{{ v.at[11:16] }}</time><span class="pth"><a href="/admin/analytics/page?path={{ v.path|urlencode }}">{{ v.path }}</a>{% if v.sections %}<small>Read: {{ v.sections|join(' · ') }}</small>{% endif %}{% if v.actions %}<small>Did: {{ v.actions|join(' · ') }}</small>{% endif %}{% if email and not v.email %}<small>Before signing in</small>{% endif %}</span>
 <span class="st">{% if v.tracked %}{{ dur(v.active) }} · {{ v.scroll or 0 }}% scrolled{% else %}view only{% endif %}</span></li>{% endfor %}
 {% for l in s.leads %}<li class="lead"><time>{{ l[1][11:16] }}</time><span class="pth"><a href="/admin/leads/{{ l[0] }}">Booked a call</a>{% if l[2] %}<small>from {{ l[2] }}{% if l[3] %} · {{ l[3] }}{% endif %}</small>{% endif %}</span><span class="st"></span></li>{% endfor %}</ol></div>
 {% else %}<div class="card empty">No visits recorded for this email.</div>{% endfor %}</div>
 <div class="card"><p class="mono">Pages · time spent</p>{% if pages %}<ul class="bars">{% for p, x in pages %}<li><span><a href="/admin/analytics/page?path={{ p|urlencode }}">{{ p }}</a></span><span>{{ dur(x[1]) if x[1] else (x[0] ~ ' views') }}</span><i><b style="width:{{ ((x[1] / pages[0][1][1] * 100) if pages[0][1][1] else 100)|round }}%"></b></i></li>{% endfor %}</ul>{% else %}<p class="empty">Nothing yet.</p>{% endif %}
 {% if leads %}<p class="mono" style="margin-top:20px">Book a Call</p><ul class="bars">{% for l in leads %}<li><span><a href="/admin/leads/{{ l[0] }}">{{ l[1][:16]|replace('T',' ') }}</a></span><span>{{ l[2] or '' }}</span></li>{% endfor %}</ul>{% endif %}</div>
 </div></section>
-<p class="mono" style="margin:32px 0 0;text-transform:none;letter-spacing:0">Includes this browser's visits before they gave their email. Time counts only active reading. Times are UTC.</p>
+<p class="mono" style="margin:32px 0 0;text-transform:none;letter-spacing:0">{% if email %}Includes this browser's visits before they gave their email.{% else %}One browser's visits. If they later give an email, this history moves under it.{% endif %} Time counts only active reading. Times are UTC.</p>
 """ + U.FOOT
 
 STEP_ICON = {"view": "Opened", "click": "Clicked", "download": "", "action": ""}
@@ -479,4 +493,74 @@ ACTIVITY = P.TABS_SRC.replace("{% macro", "{% macro", 1) + U.head("clients", "Po
 <span class="st">{% if e.kind == 'view' and e.secs %}{{ dur(e.secs) }}{% endif %}</span></li>{% else %}<li><time></time><span class="pth">Signed in, nothing else recorded</span><span class="st"></span></li>{% endfor %}</ol></div>
 {% else %}<div class="card empty">No portal activity in this period.{% if not c.portal_enabled %} Portal access is off for this client.{% endif %}</div>{% endfor %}</section>
 <p class="mono" style="margin:32px 0 0;text-transform:none;letter-spacing:0">Time counts only while the portal tab was open and the client was active within the last minute. Your own visits with View portal as client aren't recorded. Times are UTC.</p>
+""" + U.FOOT
+
+
+# ---------------------------------------------------------------- all visitors
+@bp.get("/admin/visitors/all")
+def all_visitors():
+    r = guard()
+    if r:
+        return r
+    days = period()
+    show = request.args.get("show", "all")
+    views = [v for v in load(days=days) if v.vid]
+    by = defaultdict(list)
+    for v in views:
+        by[v.vid].append(v)
+    vids = list(by)
+    first, emails, places = {}, {}, {}
+    for i in range(0, len(vids), 500):  # all-time facts for each browser, in chunks
+        chunk = vids[i:i + 500]
+        marks = ", ".join("?" * len(chunk))
+        for vid, at, n in S.q(f"SELECT vid, MIN(at), COUNT(DISTINCT COALESCE(sid, substr(at, 1, 13))) FROM visits WHERE vid IN ({marks}) GROUP BY vid", chunk):
+            first[vid] = (at, n)
+        for vid, email in S.q(f"SELECT vid, email FROM visits WHERE vid IN ({marks}) AND email IS NOT NULL AND email <> '' ORDER BY at", chunk):
+            emails[vid] = email
+    rows = []
+    for vid, vs in by.items():
+        f_at, n_sess = first.get(vid, (vs[0].at, 1))
+        last = vs[-1]
+        acts, secs = [], []
+        for v in vs:
+            acts += [a for a in v.actions if a not in acts]
+        rows.append({
+            "vid": vid, "email": emails.get(vid), "first": f_at, "last": last.at, "sessions": n_sess,
+            "returning": n_sess > 1 or f_at < since(days), "views": len(vs), "pages": len({v.path for v in vs}),
+            "time": sum(v.active or 0 for v in vs), "device": last.device,
+            "place": ", ".join(x for x in (last.city, last.country) if x), "country": last.country or "",
+            "ref": next((v.ref for v in vs if v.ref), ""), "utm": next((fmt_utm(v.utm) for v in vs if v.utm), ""),
+            "acts": [a for a in acts if not a.startswith("Book a Call button")],
+        })
+    rows.sort(key=lambda x: x["last"], reverse=True)
+    n_all, n_ret, n_known = len(rows), sum(1 for x in rows if x["returning"]), sum(1 for x in rows if x["email"])
+    if show == "returning":
+        rows = [x for x in rows if x["returning"]]
+    elif show == "known":
+        rows = [x for x in rows if x["email"]]
+    elif show == "booked":
+        rows = [x for x in rows if "Opened Book a Call" in x["acts"]]
+    return render_template_string(VISITOR_LIST, rows=rows[:300], more=max(0, len(rows) - 300), days=days, periods=PERIODS,
+                                  show=show, n_all=n_all, n_ret=n_ret, n_known=n_known, dur=dur)
+
+
+VISITOR_LIST = U.head("people", "All visitors") + CSS + """
+<div class="ph"><div><h2>All visitors</h2><p>Every browser that visited in this period, newest first, including people who haven't given an email. Click one for their full history.</p></div></div>
+<nav class="chips" aria-label="Period">{% for p in periods %}<a href="?days={{ p }}&show={{ show }}" class="{{ 'on' if p == days }}">Last {{ p }} days</a>{% endfor %}</nav>
+<section><div class="tiles">
+<div class="tile"><span class="mono">Visitors</span><b>{{ n_all }}</b><small>unique browsers</small></div>
+<div class="tile"><span class="mono">Returning</span><b>{{ n_ret }}</b><small>{{ ((n_ret / n_all * 100)|round|int ~ '%') if n_all else '–' }} came back more than once</small></div>
+<div class="tile"><span class="mono">Known</span><b>{{ n_known }}</b><small>gave an email at some point</small></div>
+<div class="tile"><span class="mono">Anonymous</span><b>{{ n_all - n_known }}</b><small>no email yet</small></div>
+</div></section>
+<nav class="chips" aria-label="Show">{% for k, l in [('all','Everyone'),('returning','Returning'),('known','Known'),('booked','Opened Book a Call')] %}<a href="?days={{ days }}&show={{ k }}" class="{{ 'on' if k == show }}">{{ l }}</a>{% endfor %}</nav>
+<section>{% if rows %}<div class="tw"><table><thead><tr><th>Visitor</th><th></th><th class="n">Visits</th><th class="n">Pages</th><th class="n">Time</th><th>Place</th><th>Device</th><th>Came from</th><th>First seen</th><th>Last seen (UTC)</th></tr></thead><tbody>
+{% for x in rows %}<tr class="rowlink" onclick="location.href=this.querySelector('a').href"><td><a href="/admin/visitors/journey?{{ ('email=' ~ (x.email|urlencode)) if x.email else ('vid=' ~ x.vid) }}">{{ x.email or ('Anonymous · ' ~ x.vid[:6]) }}</a>{% if x.acts %}<small class="did">{{ x.acts[:4]|join(' · ') }}{% if x.acts|length > 4 %} · +{{ x.acts|length - 4 }}{% endif %}</small>{% endif %}</td>
+<td>{% if x.returning %}<span class="pill ret">Returning</span>{% else %}<span class="pill">New</span>{% endif %}</td>
+<td class="n">{{ x.sessions }}</td><td class="n">{{ x.pages }}</td><td class="n">{{ dur(x.time) if x.time else '–' }}</td>
+<td>{{ x.place or '–' }}</td><td>{{ x.device or '' }}</td><td>{{ x.utm or x.ref or 'Direct' }}</td><td class="nw">{{ x.first[:10] }}</td><td class="nw">{{ x.last[:16]|replace('T',' ') }}</td></tr>{% endfor %}
+</tbody></table></div>{% if more %}<p class="sub" style="margin-top:10px">Showing the 300 most recent. {{ more }} more in this period.</p>{% endif %}
+{% else %}<div class="card empty">No visitors match in this period.</div>{% endif %}</section>
+<style>.pill{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}.pill.ret{border-color:var(--cyan);color:var(--cyan)}small.did{display:block;color:var(--muted);font-size:12px;margin-top:3px}</style>
+<p class="mono" style="margin:32px 0 0;text-transform:none;letter-spacing:0">A visitor is one browser: the same person on another device or after clearing their browser data shows as a new visitor. Visits counts sessions over all time (a new session starts after 30 minutes away). Returning means more than one session, or first seen before this period. Place and device are from their latest visit; locations are approximate. Times are UTC.</p>
 """ + U.FOOT
