@@ -226,6 +226,15 @@ def build():
     html = html.replace("</body>", BOOK + BEACON + "</body>", 1)
     (OUT / "index.html").write_text(html, encoding="utf-8")
     print("built public/index.html (homepage)")
+    # Homepage photos, promo video and poster, served from /assets/home/.
+    assets = SRC / "home-assets"
+    if assets.is_dir():
+        dest = OUT / "assets" / "home"
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in assets.iterdir():
+            if f.is_file():
+                shutil.copy(f, dest / f.name)
+        print("copied homepage assets to public/assets/home/")
 
 
 if __name__ == "__main__":
