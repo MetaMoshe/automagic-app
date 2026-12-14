@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import request, session
 
+import geo as G
 import server as S
 
 VIEWS = {"home": "Overview", "inbox": "Inbox", "consultant": "Your consultant", "legal": "Project docs", "reports": "Project reports", "roadmap": "Project roadmap",
@@ -56,7 +57,7 @@ def device():
     ua = request.user_agent.string or ""
     kind = "Phone" if re.search(r"Mobi|iPhone|Android", ua) else "Tablet" if re.search(r"iPad|Tablet", ua) else "Desktop"
     country, city = S.where()
-    return " · ".join(x for x in (kind, ", ".join(y for y in (city, country) if y)) if x)
+    return " · ".join(x for x in (kind, G.place(city, country)) if x)
 
 
 def log(cid, kind, view=None, label=None, target=None, secs=None, eid=None):
