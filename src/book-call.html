@@ -78,6 +78,7 @@
       .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||'');})})
       .then(function(){
         var u='https://cal.com/moshe-david/ai-transformation-discovery?overlayCalendar=true&name='+encodeURIComponent(body.name)+'&email='+encodeURIComponent(body.email);
+        try{document.dispatchEvent(new CustomEvent('am-track',{detail:'Sent Book a Call request'}))}catch(x){}
         f.reset(); f.hidden=true; done.hidden=false; done.querySelector('a').href=u;
         setTimeout(function(){ location.href=u; },1200);
       })

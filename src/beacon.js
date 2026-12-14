@@ -15,7 +15,14 @@ function send(d){d=JSON.stringify(d);try{if(navigator.sendBeacon&&navigator.send
 send({t:'view',path:location.pathname,ref:document.referrer,vid:vid,sid:sid,pv:pv,
   utm:[q.get('utm_source'),q.get('utm_medium'),q.get('utm_campaign')].map(function(x){return(x||'').slice(0,60)}).join('|')});
 
-var active=0,maxScroll=0,last=now,secs=[],seen={},dirty=false;
+var active=0,maxScroll=0,last=now,secs=[],seen={},dirty=false,acts=[];
+// Clicks and video: each named action counts once per page view and is sent straight away.
+// Elements opt in with data-track="label"; any Book a Call button counts as opening the form;
+// page scripts can report others with document.dispatchEvent(new CustomEvent('am-track',{detail:'label'})).
+function act(n){n=String(n||'').replace(/\s+/g,' ').trim().slice(0,60);if(!n||acts.indexOf(n)>=0||acts.length>=30)return;acts.push(n);dirty=true;flush()}
+document.addEventListener('am-track',function(e){act(e.detail)});
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('[data-track],[data-am-book]');if(!t)return;
+  if(t.hasAttribute('data-am-book'))act('Opened Book a Call');if(t.getAttribute('data-track'))act(t.getAttribute('data-track'))},true);
 function label(el){if(el.querySelector('h1'))return 'Top of page';var h=el.querySelector('h2,h3');var t=(h&&h.textContent||el.getAttribute('aria-label')||el.id||'').replace(/\s+/g,' ').trim();return t.slice(0,60)}
 function collect(){secs=[];var all=document.querySelectorAll('main section, body > section, section.sec, section.blk');
   for(var i=0;i<all.length&&secs.length<40;i++){var el=all[i];if(el.parentElement&&el.parentElement.closest('section'))continue;
@@ -33,7 +40,7 @@ setInterval(function(){if(document.visibilityState!=='visible'||Date.now()-last>
   if(active%15===0)flush()},1000);
 function flush(){if(!dirty)return;dirty=false;try{ls.setItem('am-sid',JSON.stringify({id:sid,t:Date.now()}))}catch(e){}
   send({t:'ping',vid:vid,pv:pv,active:active,scroll:maxScroll,
-    sections:secs.filter(function(x){return seen[x.n]}).map(function(x){return x.n})})}
+    sections:secs.filter(function(x){return seen[x.n]}).map(function(x){return x.n}),actions:acts})}
 addEventListener('load',function(){collect();depth()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
 addEventListener('pagehide',flush);

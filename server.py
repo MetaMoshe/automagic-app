@@ -125,7 +125,7 @@ def init_db():
                     pass  # column already there
         # Engagement tracking: page-view id, session id, active seconds, scroll %, sections read, UTM tag.
         for col, typ in (("pv", "TEXT"), ("sid", "TEXT"), ("active", "INTEGER"), ("scroll", "INTEGER"),
-                         ("sections", "TEXT"), ("utm", "TEXT")):
+                         ("sections", "TEXT"), ("utm", "TEXT"), ("actions", "TEXT")):
             try:
                 q(f"ALTER TABLE visits ADD COLUMN {'IF NOT EXISTS ' if DATABASE_URL else ''}{col} {typ}")
             except sqlite3.OperationalError:
@@ -355,8 +355,9 @@ def api_event():
             except (TypeError, ValueError):
                 return "", 204
             secs = [clip(x, 60) for x in (d.get("sections") or []) if isinstance(x, str)][:40]
-            q("UPDATE visits SET active = ?, scroll = ?, sections = ? WHERE pv = ? AND COALESCE(vid, '') = ?",
-              (active, scroll, json.dumps(secs), pv, vid))
+            acts = [clip(x, 60) for x in (d.get("actions") or []) if isinstance(x, str)][:30]
+            q("UPDATE visits SET active = ?, scroll = ?, sections = ?, actions = ? WHERE pv = ? AND COALESCE(vid, '') = ?",
+              (active, scroll, json.dumps(secs), json.dumps(acts) if acts else None, pv, vid))
         return "", 204
     path = clip(d.get("path"), 300)
     if not path.startswith("/"):
@@ -423,7 +424,7 @@ def admin_export(name):
     if r:
         return r
     cols = {"access": "at, email, page, country, city", "leads": "at, name, company, website, email, engagement, notes, page, access_email, status, admin_notes",
-            "visits": "at, path, ref, vid, device, email, country, city, sid, active, scroll, sections, utm"}
+            "visits": "at, path, ref, vid, device, email, country, city, sid, active, scroll, sections, actions, utm"}
     if name not in cols:
         abort(404)
     rows = q(f"SELECT {cols[name]} FROM {name} ORDER BY at DESC")
