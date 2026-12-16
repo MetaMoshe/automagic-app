@@ -231,7 +231,7 @@ CSS = """
 .rm-sum small{display:block;font:500 11px var(--fm,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rm-prog{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.rm-prog i{display:block;height:100%;background:var(--ok,#7FD3A6)}
 .rm-grp{margin:0 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
-.rm-grp>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2,rgba(127,207,224,.06));border-bottom:1px solid var(--line)}
+.rm-grp>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--surface-2,rgb(var(--acc-rgb,127 207 224) / .06));border-bottom:1px solid var(--line)}
 .rm-grp>header h3{font-size:16px;margin:0}.rm-grp>header span{color:var(--muted);font-size:13px}
 .rm-grp>header .rm-prog{flex:0 0 120px;margin:0 0 0 auto}
 .rm-row{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 16px;border-top:1px solid var(--line)}
@@ -241,7 +241,7 @@ CSS = """
 .rm-tags select.rm-pill{background:transparent;font:500 11px var(--fm,monospace);cursor:pointer;padding:3px 6px}
 .rm-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .rm-pill{font:500 11px var(--fm,monospace);letter-spacing:.03em;padding:3px 8px;border-radius:999px;border:1px solid var(--line-2,var(--line));color:var(--muted);white-space:nowrap}
-.st-done{--c:#7FD3A6}.st-in-progress,.st-in-review{--c:#7FD3E4}.st-blocked{--c:#F2B8B5}.st-not-started{--c:#9BA9BA}.st-parked{--c:#6E7D90}
+.st-done{--c:#7FD3A6}.st-in-progress,.st-in-review{--c:var(--cyan,#7FD3E4)}.st-blocked{--c:#F2B8B5}.st-not-started{--c:#9BA9BA}.st-parked{--c:#6E7D90}
 .rm-dot[class*=st-]{background:var(--c)}.rm-pill[class*=st-]{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
 .pr-critical{color:#F2B8B5;border-color:#6b3434}.pr-urgent{color:#F0B37E;border-color:#6b4a2a}.pr-important{color:#F0C987;border-color:#5f5130}
 .rm-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}
@@ -258,7 +258,7 @@ CSS = """
 .rm-axis>div:first-child{padding:10px 16px;font:500 11px var(--fm,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .rm-ticks{position:relative;height:36px}.rm-ticks span{position:absolute;top:10px;font:500 11px var(--fm,monospace);color:var(--muted);transform:translateX(-50%);white-space:nowrap}
 .rm-ticks span::before{content:"";position:absolute;left:50%;top:-10px;height:6px;border-left:1px solid var(--line-2,var(--line))}
-.rm-tr{border-top:1px solid var(--line);min-height:34px}.rm-tr.sp{background:rgba(127,207,224,.05)}
+.rm-tr{border-top:1px solid var(--line);min-height:34px}.rm-tr.sp{background:rgb(var(--acc-rgb,127 207 224) / .05)}
 .rm-tr>div:first-child{padding:8px 16px;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rm-tr.sp>div:first-child{font-weight:600;font-size:14px;white-space:normal}
 .rm-tr.sp>div:first-child button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center}
@@ -317,7 +317,7 @@ function amRoadmap(root,D,opts){
       var ticks=E('div',{'class':'rm-ticks'});for(var d=new Date(t0);d<=t1;d.setDate(d.getDate()+7)){var iso=d.toISOString().slice(0,10);ticks.appendChild(E('span',{style:'left:'+x(iso)+'%',text:fmt(iso)}))}
       inn.appendChild(E('div',{'class':'rm-axis'},[E('div',{text:'Sprint / task'}),ticks]));
       dated.forEach(function(g){var s=g.s,dn=g.items.filter(isDone).length,pc=Math.round(dn/g.items.length*100),open=st.open['t'+s.id]!==undefined?st.open['t'+s.id]:(D.today<=(s.end||s.start));
-        var bar=E('div',{'class':'rm-gb',style:'left:'+x(s.start)+'%;width:'+Math.max(1.5,x(s.end||s.start)+100/span-x(s.start))+'%;--c:#7FD3E4'},[E('i',{style:'width:'+pc+'%'}),E('em',{text:pc+'% done'})]);
+        var bar=E('div',{'class':'rm-gb',style:'left:'+x(s.start)+'%;width:'+Math.max(1.5,x(s.end||s.start)+100/span-x(s.start))+'%;--c:var(--cyan,#7FD3E4)'},[E('i',{style:'width:'+pc+'%'}),E('em',{text:pc+'% done'})]);
         inn.appendChild(E('div',{'class':'rm-tr sp'},[E('div',{},[E('button',{type:'button','aria-expanded':String(open),onclick:function(){st.open['t'+s.id]=!open;draw()}},[(open?'▾ ':'▸ ')+s.name,E('small',{style:'font-weight:400;color:var(--muted)',text:' '+g.items.length})])]),E('div',{'class':'rm-lane'},[bar])]));
         if(open)g.items.forEach(function(i){var lane=E('div',{'class':'rm-lane'});
           lane.appendChild(E('div',{'class':'rm-gb st-'+slug(i.status),title:i.title+' · '+(i.status||''),style:'left:'+x(s.start)+'%;width:'+Math.max(1.5,x(s.end||s.start)+100/span-x(s.start))+'%'}));

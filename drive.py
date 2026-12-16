@@ -140,21 +140,21 @@ WIDGET_CSS = """
 .dv-crumbs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;flex:1;font-size:14.5px}
 .dv-crumbs button{background:none;border:0;padding:4px 6px;border-radius:6px;color:var(--cyan);font:inherit;cursor:pointer}
 .dv-crumbs button[aria-current]{color:var(--ink);font-weight:600;cursor:default}
-.dv-crumbs button.over{background:rgba(127,207,224,.14)}
+.dv-crumbs button.over{background:rgb(var(--acc-rgb,127 207 224) / .14)}
 .dv-crumbs span{color:var(--dm)}
 .dv-act{display:flex;gap:8px;flex-wrap:wrap}
 .dv-act button,.dv-row button,.dv-sel button{font:500 13px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:8px;border:1px solid var(--dl);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .dv-act button.pri{background:var(--cyan);border-color:var(--cyan);color:#06202a;font-weight:600}
 .dv-act button:hover,.dv-row button:hover,.dv-sel button:hover{border-color:var(--cyan)}
-.dv-sel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(127,207,224,.07);border-bottom:1px solid var(--dl);font-size:14px}
+.dv-sel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgb(var(--acc-rgb,127 207 224) / .07);border-bottom:1px solid var(--dl);font-size:14px}
 .dv-sel select,.dv-row select{font:13px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--dl);border-radius:8px;padding:6px 8px;max-width:220px}
 .dv-list{list-style:none;margin:0;padding:0;min-height:90px;position:relative}
-.dv-list.over{background:rgba(127,207,224,.06);outline:2px dashed var(--cyan);outline-offset:-6px}
+.dv-list.over{background:rgb(var(--acc-rgb,127 207 224) / .06);outline:2px dashed var(--cyan);outline-offset:-6px}
 .dv-row{display:grid;grid-template-columns:22px 36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--dl)}
 .dv-row:first-child{border-top:0}
-.dv-row.over{background:rgba(127,207,224,.12)}
+.dv-row.over{background:rgb(var(--acc-rgb,127 207 224) / .12)}
 .dv-row[draggable=true]{cursor:grab}
-.dv-ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:600 9.5px "IBM Plex Mono",monospace;background:rgba(127,207,224,.12);color:var(--cyan);text-transform:uppercase}
+.dv-ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:600 9.5px "IBM Plex Mono",monospace;background:rgb(var(--acc-rgb,127 207 224) / .12);color:var(--cyan);text-transform:uppercase}
 .dv-ic.fold{background:rgba(240,201,135,.14);color:#F0C987}
 .dv-nm{min-width:0}.dv-nm a,.dv-nm button.open{color:var(--ink);text-decoration:none;font:500 14.5px Inter,system-ui,sans-serif;background:none;border:0;padding:0;cursor:pointer;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
 .dv-nm a:hover,.dv-nm button.open:hover{color:var(--cyan)}

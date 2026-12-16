@@ -214,6 +214,9 @@ def build():
     if WORDMARK.exists():
         (OUT / "brand").mkdir(exist_ok=True)
         shutil.copy(WORDMARK, OUT / "brand" / WORDMARK.name)
+        dark_wm = SRC / "brand" / "wordmark-dark.svg"  # green version for light pages (client portal)
+        if dark_wm.exists():
+            shutil.copy(dark_wm, OUT / "brand" / dark_wm.name)
     for slug, src in STATIC:
         html = dark((SRC / src).read_text(encoding="utf-8")).replace(EMAIL_OLD, EMAIL)
         html = html.replace("</body>", BEACON + "</body>", 1)
