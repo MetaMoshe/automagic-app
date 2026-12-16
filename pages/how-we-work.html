@@ -8,28 +8,28 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a branded consulting report. Navy cover band, sticky contents rail on wide screens, one reading column, figures and tables set off on white panels. */
 :root{
-  --bg:#FBFBFB; --surface:#FFFFFF; --ink:#1F2B3D; --muted:#5B687B; --line:#E1E5EA;
-  --navy:#3C4F6A; --navy-deep:#2C3C53; --slate:#B4BAC4; --mist:#C8CED4;
-  --cyan:#B6E6F0; --cyan-soft:#E3F5F9; --cyan-ink:#2D6F80;
-  --band:#3C4F6A; --band-ink:#F4F7FA; --band-muted:#C5D0DC;
-  --font-display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body:"Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg:#FBFCFC; --surface:#FFFFFF; --ink:#0A1613; --muted:#5C6B67; --line:#DCE3E1;
+  --navy:#16423A; --navy-deep:#051715; --slate:#A9BAB5; --mist:#C9D3D0;
+  --cyan:#8EE0C2; --cyan-soft:#DDF5EC; --cyan-ink:#195D50;
+  --band:#051715; --band-ink:#EAF2EF; --band-muted:#A3B8B2;
+  --font-display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
   --font-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0F151E; --surface:#161F2B; --ink:#E5EBF2; --muted:#9AA8B9; --line:#263243;
-  --navy:#A9BEDA; --navy-deep:#C9D6E8; --slate:#4B5768; --mist:#344052;
-  --cyan:#7FCFE0; --cyan-soft:#16303A; --cyan-ink:#8FD8E8;
-  --band:#18263A; --band-ink:#EEF3F8; --band-muted:#A5B3C4; color-scheme:dark } }
+  --bg:#051715; --surface:#0E2C27; --ink:#EAF2EF; --muted:#A3B8B2; --line:rgba(255,255,255,.12);
+  --navy:#8EE0C2; --navy-deep:#EAF2EF; --slate:#3E5A53; --mist:#2B4842;
+  --cyan:#8EE0C2; --cyan-soft:#123A33; --cyan-ink:#8EE0C2;
+  --band:#0A231F; --band-ink:#EAF2EF; --band-muted:#A3B8B2; color-scheme:dark } }
 :root[data-theme="dark"]{
-  --bg:#0F151E; --surface:#161F2B; --ink:#E5EBF2; --muted:#9AA8B9; --line:#263243;
-  --navy:#A9BEDA; --navy-deep:#C9D6E8; --slate:#4B5768; --mist:#344052;
-  --cyan:#7FCFE0; --cyan-soft:#16303A; --cyan-ink:#8FD8E8;
-  --band:#18263A; --band-ink:#EEF3F8; --band-muted:#A5B3C4; color-scheme:dark }
+  --bg:#051715; --surface:#0E2C27; --ink:#EAF2EF; --muted:#A3B8B2; --line:rgba(255,255,255,.12);
+  --navy:#8EE0C2; --navy-deep:#EAF2EF; --slate:#3E5A53; --mist:#2B4842;
+  --cyan:#8EE0C2; --cyan-soft:#123A33; --cyan-ink:#8EE0C2;
+  --band:#0A231F; --band-ink:#EAF2EF; --band-muted:#A3B8B2; color-scheme:dark }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -43,7 +43,7 @@ a{color:inherit}
 /* top bar + cover */
 .band{background:var(--band);color:var(--band-ink);position:relative;overflow:hidden}
 .band::after{content:"";position:absolute;right:-120px;top:-140px;width:520px;height:520px;border-radius:50%;
-  border:56px solid transparent;border-top-color:rgba(182,230,240,.16);border-right-color:rgba(182,230,240,.10);transform:rotate(18deg);pointer-events:none}
+  border:56px solid transparent;border-top-color:rgba(142,224,194,.16);border-right-color:rgba(142,224,194,.10);transform:rotate(18deg);pointer-events:none}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:22px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:-.01em;text-decoration:none}
 .brand svg{width:30px;height:30px}
@@ -281,9 +281,9 @@ table.roi td:nth-child(3){font-weight:600;color:var(--navy-deep)}
 .spec-suite{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan-ink);flex-basis:100%}
 .spec-img{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
 .spec-img img{display:block;width:100%;height:auto}
-.lb{position:fixed;inset:0;z-index:50;background:rgba(10,16,24,.88);overflow:auto;padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));cursor:zoom-out}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,23,21,.88);overflow:auto;padding:max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));cursor:zoom-out}
 .lb img{display:block;width:1800px;max-width:none;height:auto;margin:0 auto;border-radius:8px;background:#fff}
-.lb button{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));right:calc(12px + env(safe-area-inset-right, 0px));font:600 14px var(--font-body);background:#fff;color:#1F2B3D;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+.lb button{position:fixed;top:calc(12px + env(safe-area-inset-top, 0px));right:calc(12px + env(safe-area-inset-right, 0px));font:600 14px var(--font-body);background:#fff;color:#0A1613;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
 @media (max-width:960px){.sec:has(.spec){max-width:none}}
 .sec:has(.spec),.sec:has(.scard),#l-the-ai-agent-library{max-width:none}
 
@@ -294,9 +294,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </head>
 <body>
 <div class="pbar"><div><a href="/portal/">&larr; Back to your portal</a><a href="/portal/#consultant">Questions? Ask your consultant</a></div></div>
-<style>.pbar{position:sticky;top:0;z-index:50;background:rgba(10,16,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);font:500 14px Inter,system-ui,sans-serif}
+<style>.pbar{position:sticky;top:0;z-index:50;background:rgba(5,23,21,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);font:500 14px Inter,system-ui,sans-serif}
 .pbar>div{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:space-between;gap:12px}
-.pbar a{color:#7FD3E4;text-decoration:none}.pbar span{color:#9BA9BA;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;align-self:center}</style>
+.pbar a{color:#8EE0C2;text-decoration:none}.pbar span{color:#9BA9BA;font:500 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;align-self:center}</style>
 
 
 <style>
@@ -365,9 +365,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="topbar">
       <span class="brand" aria-label="Automagic AI">
         <svg viewBox="0 0 40 40" aria-hidden="true">
-          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8CED4"/><stop offset="1" stop-color="#B6E6F0"/></linearGradient></defs>
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8CED4"/><stop offset="1" stop-color="#C4F1DF"/></linearGradient></defs>
           <path d="M31 9.5A15 15 0 1 0 31 30.5" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="square"/>
-          <rect x="31" y="5" width="5" height="5" fill="#B6E6F0"/><rect x="31" y="30" width="5" height="5" fill="#C8CED4"/>
+          <rect x="31" y="5" width="5" height="5" fill="#C4F1DF"/><rect x="31" y="30" width="5" height="5" fill="#C8CED4"/>
         </svg>
         Automagic AI
       </span>

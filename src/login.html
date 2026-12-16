@@ -7,31 +7,23 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{
-  --bg:#2C3C53; --band:#3C4F6A; --card:#FFFFFF; --ink:#1F2B3D; --muted:#5B687B; --line:#E1E5EA;
-  --navy:#3C4F6A; --navy-deep:#2C3C53; --cyan:#B6E6F0; --cyan-soft:#E3F5F9; --cyan-ink:#2D6F80;
-  --band-ink:#F4F7FA; --band-muted:#C5D0DC; --err:#B3261E;
-  --font-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
-  --font-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#051715; --band:#0E2C27; --card:#FFFFFF; --ink:#0A1613; --muted:#5C6B67; --line:#DCE3E1;
+  --navy:#051715; --navy-deep:#0A1613; --cyan:#8EE0C2; --cyan-soft:#DDF5EC; --cyan-ink:#195D50;
+  --band-ink:#EAF2EF; --band-muted:#A3B8B2; --err:#B3261E;
+  --font-display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0B1018; --band:#18263A; --card:#161F2B; --ink:#E5EBF2; --muted:#9AA8B9; --line:#263243;
-  --navy:#A9BEDA; --navy-deep:#C9D6E8; --cyan:#7FCFE0; --cyan-soft:#16303A; --cyan-ink:#8FD8E8; --err:#F2B8B5; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0B1018; --band:#18263A; --card:#161F2B; --ink:#E5EBF2; --muted:#9AA8B9; --line:#263243;
-  --navy:#A9BEDA; --navy-deep:#C9D6E8; --cyan:#7FCFE0; --cyan-soft:#16303A; --cyan-ink:#8FD8E8; --err:#F2B8B5; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 html{overflow-x:hidden}
 body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--band-ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;
   display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden;overflow:clip}
-body::before,body::after{content:"";position:absolute;border-radius:50%;border:64px solid transparent;pointer-events:none;transform:rotate(18deg)}
-body::before{right:-180px;top:-200px;width:640px;height:640px;border-top-color:rgba(182,230,240,.14);border-right-color:rgba(182,230,240,.08)}
-body::after{left:-260px;bottom:-320px;width:620px;height:620px;border-bottom-color:rgba(182,230,240,.07);border-left-color:rgba(182,230,240,.05)}
+body{background:radial-gradient(70% 80% at 100% 100%,rgba(28,106,89,.75) 0%,transparent 60%),radial-gradient(50% 60% at 0% 0%,rgba(22,66,58,.6) 0%,transparent 70%),var(--bg)}
 .wrap{width:100%;max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative;z-index:1}
 header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:22px;gap:12px}
 .brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:19px}
@@ -50,20 +42,18 @@ h1{font-family:var(--font-display);font-weight:600;font-size:clamp(36px,5.6vw,62
 .inside b{font-family:var(--font-display);font-weight:600;font-size:16px;color:var(--band-ink)}
 .inside span{font-size:14px;color:var(--band-muted)}
 .inside i{font-style:normal;font-family:var(--font-mono);font-size:11.5px;color:var(--cyan);grid-row:span 2;padding-top:3px}
-.card{background:var(--card);color:var(--ink);border-radius:16px;padding:30px 28px 26px;box-shadow:0 24px 60px rgba(5,10,20,.35);border:1px solid var(--line)}
+.card{background:var(--card);color:var(--ink);border-radius:10px;padding:30px 28px 26px;box-shadow:none;border:1px solid var(--line)}
 .card h2{font-family:var(--font-display);font-weight:600;font-size:24px;letter-spacing:-.01em;margin:0 0 6px;color:var(--navy-deep)}
 .card p.sub{margin:0 0 22px;font-size:14.5px;color:var(--muted)}
 label.f{display:block;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-input[type=email],input[type=password]{width:100%;font:16px var(--font-body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;outline:none}
+input[type=email],input[type=password]{width:100%;font:16px var(--font-body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:13px 14px;outline:none}
 input[type=email]:focus,input[type=password]:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--cyan-soft)}
 .check{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;margin:18px 0 6px;font-size:14px;line-height:1.5;color:var(--ink);cursor:pointer}
 .check input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--navy)}
 .check a{color:var(--cyan-ink);font-weight:500}
 .err{min-height:20px;font-size:13px;color:var(--err);margin:6px 0 10px}
 button{width:100%;font:600 16px var(--font-body);color:#fff;background:var(--navy);border:0;border-radius:999px;padding:14px 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
-:root[data-theme="dark"] button{color:#0B1018}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button{color:#0B1018}}
-button:hover{filter:brightness(1.08)}
+button:hover{background:#16423A}
 button:disabled{opacity:.6;cursor:default}
 button svg{width:16px;height:16px}
 .fine{font-size:12.5px;color:var(--muted);margin:14px 0 0;text-align:center}

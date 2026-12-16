@@ -189,14 +189,14 @@ CSS = """
 .rbody h2,.rbody h3,.rbody h4,.rbody h5{margin:26px 0 10px;line-height:1.3}.rbody h2{font-size:22px}.rbody h3{font-size:18px}.rbody h4,.rbody h5{font-size:16px}
 .rbody>:first-child{margin-top:0}
 .rbody p{margin:0 0 12px}.rbody ul,.rbody ol{margin:0 0 14px;padding-left:22px}.rbody li{margin:4px 0}
-.rbody code{font:13.5px "IBM Plex Mono",ui-monospace,monospace;background:rgba(127,207,224,.1);padding:1px 6px;border-radius:5px}
+.rbody code{font:13.5px "IBM Plex Mono",ui-monospace,monospace;background:rgb(var(--acc-rgb,127 207 224) / .1);padding:1px 6px;border-radius:5px}
 .rbody blockquote{margin:0 0 14px;padding:4px 0 4px 14px;border-left:3px solid var(--cyan);color:var(--muted)}
 .rbody hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 .rbody .rtw{overflow-x:auto;margin:10px 0 18px;border:1px solid var(--line);border-radius:10px}
 .rbody table{border-collapse:collapse;width:100%;font-size:14.5px}
 .rbody th,.rbody td{white-space:normal;padding:10px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 .rbody tr:first-child td,.rbody th{border-top:0}
-.rbody th{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:rgba(127,207,224,.08)}
+.rbody th{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:rgb(var(--acc-rgb,127 207 224) / .08)}
 .rbody tbody td:first-child{font-weight:600;white-space:nowrap;width:1%}
 @media (max-width:640px){.rbody tbody td:first-child{white-space:normal;width:auto;min-width:110px}}
 """
