@@ -20,10 +20,8 @@ PAGES = [
      "Executive search · discovery findings and the PESA platform"),
     ("zugi", "zugi.html", "Zugi.ai", "H8UgAvWC9srxh36TgemtzZ",
      "Private markets · AI investment reasoning, end to end"),
-    ("revscale", "revscale.html", "Revscale", "Aj6gQzm2QS64LarUQjnyr1",
-     "Franchising · AI agent workforce and FranchiseHub"),
 ]
-CASES = ("hunter", "zugi", "revscale")
+CASES = ("hunter", "zugi")
 
 def href(slug):
     return "/" if not slug else f"/{slug}/"
