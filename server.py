@@ -467,6 +467,13 @@ def admin_export(name):
 
 
 # ---------------------------------------------------------------- static site + gate
+@app.get("/revscale")
+@app.get("/revscale/")
+def removed_case_study():
+    # The Revscale case study was taken down; old shared links go to the portfolio.
+    return redirect("/work/", code=301)
+
+
 @app.get("/", defaults={"path": ""})
 @app.get("/<path:path>")
 def site(path):

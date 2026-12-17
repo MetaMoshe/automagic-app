@@ -73,7 +73,7 @@ main>section.blk:first-child{padding-top:40px}
 .status.live{background:var(--cyan-soft);color:var(--cyan-ink);border-color:transparent}
 
 /* featured */
-.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media (max-width:980px){.feat{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(86%,360px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))}.fc{scroll-snap-align:start}}
 .fc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;min-width:0;transition:border-color .15s,transform .15s}
 .fc:hover{border-color:var(--navy);transform:translateY(-2px)}
@@ -165,7 +165,7 @@ footer a{color:var(--cyan-ink)}
 <section class="blk" id="featured" aria-labelledby="h-feat">
   <p class="eyebrow">Case studies</p>
   <h2 id="h-feat">Featured case studies</h2>
-  <p class="sec-lede">Three engagements told in full: the problem, what we built, how it works and the results.</p>
+  <p class="sec-lede">Two engagements told in full: the problem, what we built, how it works and the results.</p>
   <div class="feat">
 
     <a class="fc" href="/hunter/">
@@ -190,16 +190,6 @@ footer a{color:var(--cyan-ink)}
       </div>
     </a>
 
-    <a class="fc" href="/revscale/">
-      <div class="fc-body">
-        <span class="fc-sector" data-flag="United States">Franchising · United States</span>
-        <h3>Revscale</h3>
-        <div class="tags"><span class="ty ty-product main sm">AI Product Build</span></div>
-        <p>An AI agent workforce at every location, and FranchiseHub, one platform that runs a franchise network with the agents built in.</p>
-        <div class="fc-metric"><b>$100M+</b><span>pipeline created (reported by Revscale)</span></div>
-        <span class="go">Read the case study →</span>
-      </div>
-    </a>
 
   </div>
 </section>
@@ -254,7 +244,7 @@ footer a{color:var(--cyan-ink)}
 /*%%PORTFOLIO_DATA%%*/
 (function(){
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  var CASE={hunter:"/hunter/",zugi:"/zugi/",revscale:"/revscale/"};
+  var CASE={hunter:"/hunter/",zugi:"/zugi/"};
   var MK={il:"Israel",uk:"United Kingdom",us:"United States"};
   function mkt(c){var x=c.country||'';return /^Israel/.test(x)?'il':/^United Kingdom/.test(x)?'uk':/^United States/.test(x)?'us':''}
   function shortC(c){var m=mkt(c);return m==='uk'?'United Kingdom':m==='us'?'United States':m==='il'?'Israel':(c.country||'')}
