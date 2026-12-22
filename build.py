@@ -26,10 +26,7 @@ CASES = ("hunter", "zugi")
 def href(slug):
     return "/" if not slug else f"/{slug}/"
 
-LOGO = ('<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="amlg" x1="0" y1="0" x2="1" y2="1">'
-        '<stop offset="0" stop-color="#C8CED4"/><stop offset="1" stop-color="#B6E6F0"/></linearGradient></defs>'
-        '<path d="M31 9.5A15 15 0 1 0 31 30.5" fill="none" stroke="url(#amlg)" stroke-width="6" stroke-linecap="square"/>'
-        '<rect x="31" y="5" width="5" height="5" fill="#B6E6F0"/><rect x="31" y="30" width="5" height="5" fill="#C8CED4"/></svg>')
+LOGO = '<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="10" fill="#8EE0C2"/><circle cx="23" cy="32" r="11" fill="none" stroke="#051715" stroke-width="7"/><rect x="31" y="16" width="7" height="27" fill="#051715"/><rect x="42" y="8" width="6" height="6" fill="#051715"/></svg>'
 
 CSS = """<style id="am-nav-css">
 :root{--am-nav-h:56px}
@@ -40,14 +37,14 @@ html{scroll-padding-top:calc(var(--am-nav-h) + 24px)!important}
 .am-nav-in{max-width:1180px;margin:0 auto;height:var(--am-nav-h);display:flex;align-items:center;gap:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .am-home{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font-family:var(--font-display);font-weight:600;font-size:16px;white-space:nowrap;flex:none}
 .am-home svg{width:24px;height:24px}
-.am-wm{display:block;height:24px;width:auto}
+.am-wm{display:block;height:34px;width:auto}
 .am-links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
 .am-links::-webkit-scrollbar{display:none}
 .am-links a{font-family:var(--font-body);font-size:14px;font-weight:500;color:#C5D0DC;text-decoration:none;padding:7px 12px;border-radius:999px;white-space:nowrap}
 .am-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .am-links a.am-cta{color:#1F2B3D;background:#B6E6F0;font-weight:600}
 .am-links a.am-cta:hover{background:#D3F0F6;color:#1F2B3D}
-@media (max-width:640px){.am-home span{display:none}.am-wm{height:18px}.am-nav-in{gap:10px}.am-links a{font-size:13px;padding:6px 10px}}
+@media (max-width:640px){.am-home span{display:none}.am-wm{height:28px}.am-nav-in{gap:10px}.am-links a{font-size:13px;padding:6px 10px}}
 .band .topbar .brand{display:none}
 .band .topbar{justify-content:flex-start;padding-block:18px 0}
 @media (max-width:640px){.am-links a{padding:6px 8px}}
@@ -70,8 +67,8 @@ WORDMARK = SRC / "brand" / "wordmark-light.svg"
 
 def logo():
     if WORDMARK.exists():
-        return '<img class="am-wm" src="/brand/wordmark-light.svg" alt="Automagic">'
-    return LOGO + "<span>Automagic AI</span>"
+        return '<img class="am-wm" src="/brand/wordmark-light.svg" alt="Automagic Consulting" width="155" height="34">'
+    return LOGO + "<span>Automagic Consulting</span>"
 
 
 WEBSITE = "/"
@@ -168,6 +165,9 @@ def portfolio_data():
 # then pings with active reading time, scroll depth and sections read.
 BEACON = "<script>" + (SRC / "beacon.js").read_text(encoding="utf-8") + "</script>"
 
+# Favicon and app icons (files in src/brand, copied to public/ by build()).
+ICONS = ('<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#051715">')
+
 BOOK = (SRC / "book-call.html").read_text(encoding="utf-8")
 
 # Standalone pages copied as-is (no nav, no gate).
@@ -190,7 +190,7 @@ def build():
                 html = html.replace(title, "", 1)
             html = html.replace("</head>", title + "</head>", 1)
         html = dark(html)
-        html = html.replace("</head>", CSS + "</head>", 1)
+        html = html.replace("</head>", CSS + ICONS + "</head>", 1)
         if slug == "hunter":
             html = clean_hunter(html)
         html = re.sub(r"<body>", lambda m: "<body>" + nav(slug), html, count=1)
@@ -209,14 +209,13 @@ def build():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(html, encoding="utf-8")
         print(f"built {dest.relative_to(ROOT)} ({len(html)//1024} KB)")
-    if WORDMARK.exists():
-        (OUT / "brand").mkdir(exist_ok=True)
-        shutil.copy(WORDMARK, OUT / "brand" / WORDMARK.name)
-        dark_wm = SRC / "brand" / "wordmark-dark.svg"  # green version for light pages (client portal)
-        if dark_wm.exists():
-            shutil.copy(dark_wm, OUT / "brand" / dark_wm.name)
+    # Brand files: logos (wordmark-light on dark pages, wordmark-dark on light ones), favicon and app icons.
+    shutil.copytree(SRC / "brand", OUT / "brand", dirs_exist_ok=True)
+    for name in ("favicon.ico", "apple-touch-icon.png"):  # browsers also ask for these at the site root
+        shutil.copy(SRC / "brand" / name, OUT / name)
     for slug, src in STATIC:
         html = dark((SRC / src).read_text(encoding="utf-8")).replace(EMAIL_OLD, EMAIL)
+        html = html.replace("</head>", ICONS + "</head>", 1)
         html = html.replace("</body>", BEACON + "</body>", 1)
         dest = OUT / slug / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
