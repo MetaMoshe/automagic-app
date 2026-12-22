@@ -512,7 +512,7 @@ def headers(resp):
 from admin_ui import BASE_CSS, FONTS  # noqa: E402
 
 LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Automagic Admin</title><meta name="robots" content="noindex">""" + FONTS + """<style>""" + BASE_CSS + """
+<title>Automagic Admin</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#051715">""" + FONTS + """<style>""" + BASE_CSS + """
 main{min-height:100vh;display:grid;place-items:center;padding:16px}
 form{width:min(100%,380px);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
 label{display:block;margin:18px 0 8px}input{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:12px}

@@ -11,7 +11,7 @@ in-site cross-links.
 - `src/portfolio.html`, `hunter.html`, `zugi.html` are each
   page's HTML exactly as published from its claude.ai artifact.
 - `src/welcome.html` and `src/terms.html` are the access cover page and terms.
-- Put the logo at `src/brand/wordmark-light.svg` and the nav uses it.
+- Logos live in `src/brand/`: `wordmark-light.svg` (dark backgrounds), `wordmark-dark.svg` (light backgrounds), `mark.svg`, plus the favicon and app icons. build.py copies them to `public/brand/` (and `favicon.ico`, `apple-touch-icon.png` to the site root).
 - `build.py` adds the navigation bar and "keep exploring" cards, rewrites
   artifact links to in-site paths, and writes `public/`.
 - `render.yaml` deploys `public/` as a Render static site.

@@ -1655,7 +1655,7 @@ def client_unread(cid):
 S.app.jinja_env.globals["client_unread"] = client_unread
 
 PORTAL = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Client Portal · Automagic</title><meta name="robots" content="noindex">
+<title>Client Portal · Automagic</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#051715">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root{--bg:#F3F7F5;--bg-2:#EAF2EE;--surface:#FFFFFF;--surface-2:#E3F0EA;--ink:#0A1613;--muted:#4F5F5A;--faint:#76857F;--line:#DCE5E1;--line-2:#C7D5CF;--acc-rgb:25 93 80;--mint:#8EE0C2;
@@ -1666,7 +1666,7 @@ a{color:var(--cyan)}:focus-visible{outline:2px solid var(--cyan);outline-offset:
 h1,h2,h3{font-family:var(--fd);margin:0;letter-spacing:-.02em;text-wrap:balance}
 .top{position:sticky;top:0;z-index:20;background:rgba(250,252,251,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1240px;margin:0 auto;height:64px;display:flex;align-items:center;gap:16px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
-.top img{height:22px;display:block}.top .who{margin-left:auto;font-size:14px;color:var(--muted);text-align:right;line-height:1.3;min-width:0}
+.top img{height:32px;width:auto;display:block}.top .who{margin-left:auto;font-size:14px;color:var(--muted);text-align:right;line-height:1.3;min-width:0}
 .top .who b{display:block;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:560px){.top .who{font-size:0}.top .who b{font-size:14px}}
 .btn{display:inline-flex;align-items:center;gap:8px;font:600 14.5px var(--fb);border-radius:999px;padding:10px 16px;border:1px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap}
@@ -1848,7 +1848,7 @@ td.neg{color:var(--err)}.rnote{margin:14px 0 0;color:var(--faint);font-size:13.5
 </style></head><body>
 {% if viewing_as %}<div class="asbar" role="status"><div class="in"><span><b>Viewing as {{ c.contact_name or c.company }}</b> ({{ c.company }}). This is exactly what they see. Changes are turned off and nothing is tracked.</span>
 <form method="post" action="/portal/logout"><button type="submit">Back to admin</button></form></div></div>{% endif %}
-<header class="top"><div class="in"><a href="/" aria-label="Automagic home"><img src="/brand/wordmark-dark.svg" alt="Automagic"></a>
+<header class="top"><div class="in"><a href="/" aria-label="Automagic home"><img src="/brand/wordmark-dark.svg" alt="Automagic Consulting" width="146" height="32"></a>
 <div class="who">{% if c.logo %}<span class="hlogo"><img src="/portal/logo?v={{ c.logo }}" alt=""></span>{% endif %}<span><b>{{ c.company }}</b>{{ c.contact_email }}</span></div>
 <form method="post" action="/portal/logout" style="margin:0"><button class="btn btn-g" type="submit">Sign out</button></form></div></header>
 <div class="shell">
